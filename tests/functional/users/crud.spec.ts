@@ -301,6 +301,43 @@ test.group('Users CRUD', (group) => {
     assert.equal(user.full_name, 'Updated User')
   })
 
+  test('should not expose the email verification token', async ({ client, assert }) => {
+    const token = 'secret-verification-token'
+    const userRole = await Role.firstOrCreate(
+      { slug: IRole.Slugs.USER },
+      { name: 'User', slug: IRole.Slugs.USER }
+    )
+    await assignPermissions(userRole, [IPermission.Actions.READ, IPermission.Actions.LIST])
+
+    const user = await User.create({
+      full_name: 'Pending User',
+      email: 'pending@example.com',
+      username: 'pendinguser',
+      password: 'password123',
+      metadata: {
+        email_verified: false,
+        email_verification_token: token,
+        email_verification_sent_at: null,
+        email_verified_at: null,
+      },
+    })
+    await user.related('roles').sync([userRole.id])
+
+    for (const url of ['/api/v1/me', `/api/v1/users/${user.id}`, '/api/v1/users']) {
+      const response = await client.get(url).loginAs(user)
+      response.assertStatus(200)
+      assert.include(response.text(), 'pending@example.com')
+      assert.notInclude(response.text(), token)
+    }
+
+    const signIn = await client
+      .post('/api/v1/sessions/sign-in')
+      .json({ uid: 'pending@example.com', password: 'password123' })
+    signIn.assertStatus(200)
+    assert.isFalse(signIn.body().metadata.email_verified)
+    assert.notProperty(signIn.body().metadata, 'email_verification_token')
+  })
+
   test('should delete user (soft delete)', async ({ client, assert }) => {
     const userRole = await Role.firstOrCreate(
       { slug: IRole.Slugs.USER },

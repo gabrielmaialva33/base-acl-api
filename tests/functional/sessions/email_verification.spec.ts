@@ -34,6 +34,7 @@ test.group('Email verification', () => {
     assert.exists(user)
     assert.isFalse(user!.metadata.email_verified)
     assert.exists(user!.metadata.email_verification_token)
+    assert.notInclude(response.text(), user!.metadata.email_verification_token!)
     assert.exists(user!.metadata.email_verification_sent_at)
     assert.isNull(user!.metadata.email_verified_at)
   })

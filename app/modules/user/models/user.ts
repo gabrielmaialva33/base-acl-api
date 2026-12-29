@@ -58,7 +58,18 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column({ serializeAs: null })
   declare is_deleted: boolean
 
-  @column()
+  /**
+   * The verification token proves access to the mailbox, so it only leaves
+   * the API inside the verification email.
+   */
+  @column({
+    serialize: (value: User['metadata'] | null) => {
+      if (!value) return value
+      const metadata: Partial<User['metadata']> = { ...value }
+      delete metadata.email_verification_token
+      return metadata
+    },
+  })
   declare metadata: {
     email_verified: boolean
     email_verification_token: string | null
