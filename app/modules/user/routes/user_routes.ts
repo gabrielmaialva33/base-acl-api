@@ -22,6 +22,8 @@ router
       .use(
         middleware.permission({
           permissions: `${IPermission.Resources.USERS}.${IPermission.Actions.READ}`,
+          context: IPermission.Contexts.OWN,
+          resourceIdParam: 'id',
         })
       )
       .as('user.get')

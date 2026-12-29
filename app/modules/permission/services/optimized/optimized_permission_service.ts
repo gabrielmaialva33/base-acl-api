@@ -257,7 +257,7 @@ export default class OptimizedPermissionService {
   private async checkContextualPermission(
     userId: number,
     resource: string,
-    _action: string,
+    action: string,
     context: string,
     resourceId?: number
   ): Promise<boolean> {
@@ -274,7 +274,7 @@ export default class OptimizedPermissionService {
 
       return (
         (await this.checkResourceOwnership(userId, resource, resourceId)) ||
-        (await this.canManageOthers(userId, resource, resourceId))
+        (await this.canManageOthers(userId, resource, action, resourceId))
       )
     }
 
@@ -284,12 +284,13 @@ export default class OptimizedPermissionService {
 
   /**
    * Check if the user holds a role that manages records of other users.
-   * An admin manages everything but root accounts: changing the password of
+   * An admin can read root accounts, but not change them: changing the password of
    * one would be enough to become root, and deleting it would remove a root.
    */
   private async canManageOthers(
     userId: number,
     resource: string,
+    action: string,
     resourceId: number
   ): Promise<boolean> {
     if (await this.hasRole(userId, IRole.Slugs.ROOT)) {
@@ -302,6 +303,7 @@ export default class OptimizedPermissionService {
 
     return (
       resource !== IPermission.Resources.USERS ||
+      action === IPermission.Actions.READ ||
       !(await this.hasRole(resourceId, IRole.Slugs.ROOT))
     )
   }

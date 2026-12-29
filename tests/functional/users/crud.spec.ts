@@ -31,12 +31,12 @@ test.group('Users CRUD', (group) => {
   }
 
   test('should get user by id', async ({ client }) => {
-    const userRole = await Role.firstOrCreate(
-      { slug: IRole.Slugs.USER },
+    const adminRole = await Role.firstOrCreate(
+      { slug: IRole.Slugs.ADMIN },
       {
-        name: 'User',
-        slug: IRole.Slugs.USER,
-        description: 'Regular user role',
+        name: 'Admin',
+        slug: IRole.Slugs.ADMIN,
+        description: 'Administrator role',
       }
     )
 
@@ -47,13 +47,10 @@ test.group('Users CRUD', (group) => {
       password: 'password123',
     })
 
-    await db.table('user_roles').insert({
-      user_id: authUser.id,
-      role_id: userRole.id,
-    })
+    await authUser.related('roles').sync([adminRole.id])
 
-    // Assign read permission to user role
-    await assignPermissions(userRole, [IPermission.Actions.READ])
+    // Assign read permission to admin role
+    await assignPermissions(adminRole, [IPermission.Actions.READ])
 
     const targetUser = await User.create({
       full_name: 'Target User',
@@ -74,12 +71,12 @@ test.group('Users CRUD', (group) => {
   })
 
   test('should return 404 for non-existent user', async ({ client }) => {
-    const userRole = await Role.firstOrCreate(
-      { slug: IRole.Slugs.USER },
+    const adminRole = await Role.firstOrCreate(
+      { slug: IRole.Slugs.ADMIN },
       {
-        name: 'User',
-        slug: IRole.Slugs.USER,
-        description: 'Regular user role',
+        name: 'Admin',
+        slug: IRole.Slugs.ADMIN,
+        description: 'Administrator role',
       }
     )
 
@@ -90,13 +87,10 @@ test.group('Users CRUD', (group) => {
       password: 'password123',
     })
 
-    await db.table('user_roles').insert({
-      user_id: authUser.id,
-      role_id: userRole.id,
-    })
+    await authUser.related('roles').sync([adminRole.id])
 
-    // Assign read permission to user role
-    await assignPermissions(userRole, [IPermission.Actions.READ])
+    // Assign read permission to admin role
+    await assignPermissions(adminRole, [IPermission.Actions.READ])
 
     const response = await client.get('/api/v1/users/999999').loginAs(authUser)
 
