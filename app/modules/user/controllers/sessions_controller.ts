@@ -1,9 +1,14 @@
 import { type HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
 
-import { createUserValidator, signInValidator } from '#modules/user/validators/users_validator'
+import {
+  createUserValidator,
+  refreshSessionValidator,
+  signInValidator,
+} from '#modules/user/validators/users_validator'
 
 import SignInService from '#modules/user/services/sign-in/sign_in_service'
+import RefreshSessionService from '#modules/user/services/refresh-session/refresh_session_service'
 import SignUpService from '#modules/user/services/sign-up/sign_up_service'
 
 export default class SessionsController {
@@ -24,6 +29,16 @@ export default class SessionsController {
         ],
       })
     }
+  }
+
+  async refresh(ctx: HttpContext) {
+    const { request, response } = ctx
+    const { refresh_token: refreshToken } = await request.validateUsing(refreshSessionValidator)
+
+    const service = await app.container.make(RefreshSessionService)
+    const auth = await service.run({ refreshToken, ctx })
+
+    return response.json({ auth })
   }
 
   async signUp({ request, response }: HttpContext) {

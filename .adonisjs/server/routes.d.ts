@@ -20,6 +20,7 @@ export type ScannedRoutes = {
     'user.delete': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'session.signIn': { paramsTuple?: []; params?: {} }
     'session.signUp': { paramsTuple?: []; params?: {} }
+    'session.refresh': { paramsTuple?: []; params?: {} }
     'files.upload': { paramsTuple?: []; params?: {} }
     'permission.list': { paramsTuple?: []; params?: {} }
     'permission.create': { paramsTuple?: []; params?: {} }
@@ -69,6 +70,7 @@ export type ScannedRoutes = {
     'user.create': { paramsTuple?: []; params?: {} }
     'session.signIn': { paramsTuple?: []; params?: {} }
     'session.signUp': { paramsTuple?: []; params?: {} }
+    'session.refresh': { paramsTuple?: []; params?: {} }
     'files.upload': { paramsTuple?: []; params?: {} }
     'permission.create': { paramsTuple?: []; params?: {} }
     'permission.checkUser': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

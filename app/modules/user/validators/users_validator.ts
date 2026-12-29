@@ -66,3 +66,9 @@ export const signInValidator = vine.compile(
     password: vine.string(),
   })
 )
+
+export const refreshSessionValidator = vine.compile(
+  vine.object({
+    refresh_token: vine.string().trim(),
+  })
+)
