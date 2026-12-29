@@ -22,11 +22,12 @@ info:
     1. **Login**: POST to `/api/v1/sessions/sign-in` with your credentials
     2. **Get Token**: Extract the `access_token` from the response
     3. **Use Token**: Include `Authorization: Bearer <token>` in all requests
+    4. **Renew**: POST the `refresh_token` to `/api/v1/sessions/refresh` before or after the access token expires
 
     ### Token Management
 
     - **Access Token Lifetime**: 15 minutes
-    - **Refresh Token Lifetime**: 3 days
+    - **Refresh Token Lifetime**: 3 days, valid for a single use and until the password changes
     - **Token Format**: JWT Bearer token
 
     ## API Conventions
@@ -535,6 +536,45 @@ paths:
         '401':
           $ref: '#/components/responses/UnauthorizedError'
 
+  /api/v1/sessions/refresh:
+    post:
+      operationId: refreshSession
+      summary: Renew the session
+      description: Exchange a refresh token for a new access and refresh token. Each refresh token works only once.
+      tags:
+        - Authentication
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refresh_token
+              properties:
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: Session renewed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  auth:
+                    type: object
+                    properties:
+                      access_token:
+                        type: string
+                      refresh_token:
+                        type: string
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
   /api/v1/sessions/sign-up:
     post:
       operationId: signUp
@@ -758,7 +798,7 @@ paths:
     delete:
       operationId: deleteUser
       summary: Delete user
-      description: Soft delete a user (marks as deleted)
+      description: Soft delete your own account, or any account with the ROOT or ADMIN role, except that an ADMIN cannot delete a ROOT account
       tags:
         - Users
       parameters:
@@ -768,6 +808,8 @@ paths:
           description: User deleted successfully
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
         '404':
           $ref: '#/components/responses/NotFoundError'
 

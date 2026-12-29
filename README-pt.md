@@ -162,8 +162,9 @@ flowchart LR
 - Se a lista em cache não tem a permissão, a checagem volta ao banco, então uma concessão nova vale na hora. Revogar
   pela API ou pelo `node ace permission:sync` limpa o cache, então também vale na hora; uma mudança feita direto no banco
   pode levar até 1 h.
-- Só o access token vale como credencial; o refresh token recebe 401. Os tokens não têm estado: não há sessão para
-  revogar nem, por enquanto, endpoint de refresh.
+- Só o access token vale como credencial; o refresh token recebe 401. O
+  `POST /sessions/refresh` o troca por um par novo, uma única vez: um refresh token já usado é recusado, e trocar a senha
+  invalida os anteriores. Os access tokens não têm estado e valem pelos seus 15 minutos.
 - As rotas de papéis (`/api/v1/admin/roles`) conferem o próprio papel pelo middleware `acl` e não são auditadas.
 
 ## Papéis e permissões
@@ -200,11 +201,11 @@ router
   )
 ```
 
-| Contexto             | O que é aplicado hoje                                                                                                                                                                                                                                                                                                                                            |
-| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `any`                | Basta ter a permissão                                                                                                                                                                                                                                                                                                                                            |
-| `own`                | O registro precisa ser do próprio usuário, ou o usuário precisa ser `root` ou `admin`. Um `admin` não altera uma conta `root`. A checagem de dono existe para `users`; nos outros recursos, só administradores passam até você criar uma regra em [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
-| `team`, `department` | Nomes reservados. **Não aplicados**: não há tabelas de time ou departamento, e a checagem passa                                                                                                                                                                                                                                                                  |
+| Contexto             | O que é aplicado hoje                                                                                                                                                                                                                                                                                                                                                       |
+| :------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `any`                | Basta ter a permissão                                                                                                                                                                                                                                                                                                                                                       |
+| `own`                | O registro precisa ser do próprio usuário, ou o usuário precisa ser `root` ou `admin`. Um `admin` não altera nem exclui uma conta `root`. A checagem de dono existe para `users`; nos outros recursos, só administradores passam até você criar uma regra em [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
+| `team`, `department` | Nomes reservados. **Não aplicados**: não há tabelas de time ou departamento, e a checagem passa                                                                                                                                                                                                                                                                             |
 
 ## Endpoints
 
@@ -214,6 +215,7 @@ Tudo fica em `/api/v1`, menos `GET /`, que devolve as informações do pacote.
 | :------- | :---------------------------------------- | :------------------------------------------------------- |
 | `GET`    | `/health`                                 | –                                                        |
 | `POST`   | `/sessions/sign-up` · `/sessions/sign-in` | –                                                        |
+| `POST`   | `/sessions/refresh`                       | Um refresh token no corpo                                |
 | `GET`    | `/verify-email?token=`                    | –                                                        |
 | `POST`   | `/resend-verification-email`              | Token                                                    |
 | `GET`    | `/me` · `/me/permissions` · `/me/roles`   | Token                                                    |
@@ -221,7 +223,7 @@ Tudo fica em `/api/v1`, menos `GET /`, que devolve as informações do pacote.
 | `GET`    | `/users/:id`                              | `users.read`                                             |
 | `POST`   | `/users`                                  | `users.create`                                           |
 | `PUT`    | `/users/:id`                              | `users.update`, na própria conta, salvo `root` e `admin` |
-| `DELETE` | `/users/:id`                              | `users.delete`                                           |
+| `DELETE` | `/users/:id`                              | `users.delete`, na própria conta, salvo `root` e `admin` |
 | `POST`   | `/files/upload`                           | `files.create`                                           |
 
 <details>
@@ -246,6 +248,7 @@ Tudo fica em `/api/v1`, menos `GET /`, que devolve as informações do pacote.
 | Rotas                                                            | Limite                                                     |
 | :--------------------------------------------------------------- | :--------------------------------------------------------- |
 | Login e cadastro                                                 | 5 a cada 15 min por IP e login; depois, bloqueio de 30 min |
+| `/sessions/refresh`                                              | 10 por min por IP anônimo                                  |
 | `/users`                                                         | 100 por min por usuário                                    |
 | `/admin/permissions`, `/admin/users`, `/admin/roles/permissions` | 200 por min por usuário                                    |
 | `/files/upload`                                                  | 10 por hora por usuário; depois, bloqueio de 1 h           |

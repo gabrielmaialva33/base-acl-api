@@ -162,8 +162,9 @@ flowchart LR
 - If the cached list does not contain the permission, the check goes back to the database, so a new grant works at once. Revoking through the API or
   `node ace permission:sync` clears the cache, so it works at once too; a change made directly in the database can take up
   to 1 h.
-- Only the access token is accepted as a credential; the refresh token gets a 401. Tokens are stateless: there is no
-  session to revoke and no refresh endpoint yet.
+- Only the access token is accepted as a credential; the refresh token gets a 401. `POST /sessions/refresh`
+  exchanges it for a new pair, once: a used refresh token is refused, and changing the password invalidates the ones
+  issued before. Access tokens are stateless and stay valid for their 15 minutes.
 - The role routes (`/api/v1/admin/roles`) check the role itself through the `acl` middleware and are not audited.
 
 ## Roles and permissions
@@ -199,11 +200,11 @@ router
   )
 ```
 
-| Context              | What is enforced today                                                                                                                                                                                                                                                                                                                          |
-| :------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `any`                | The permission is enough                                                                                                                                                                                                                                                                                                                        |
-| `own`                | The record must belong to the user, or the user must be `root` or `admin`. An `admin` cannot change a `root` account. Ownership is implemented for `users`; for other resources only administrators pass until you add a rule in [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
-| `team`, `department` | Reserved names. **Not enforced**: there are no team or department tables, and the check passes                                                                                                                                                                                                                                                  |
+| Context              | What is enforced today                                                                                                                                                                                                                                                                                                                                    |
+| :------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `any`                | The permission is enough                                                                                                                                                                                                                                                                                                                                  |
+| `own`                | The record must belong to the user, or the user must be `root` or `admin`. An `admin` cannot change or delete a `root` account. Ownership is implemented for `users`; for other resources only administrators pass until you add a rule in [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
+| `team`, `department` | Reserved names. **Not enforced**: there are no team or department tables, and the check passes                                                                                                                                                                                                                                                            |
 
 ## Endpoints
 
@@ -213,6 +214,7 @@ Everything is under `/api/v1`, except `GET /`, which returns the package informa
 | :------- | :---------------------------------------- | :----------------------------------------------------------- |
 | `GET`    | `/health`                                 | –                                                            |
 | `POST`   | `/sessions/sign-up` · `/sessions/sign-in` | –                                                            |
+| `POST`   | `/sessions/refresh`                       | A refresh token in the body                                  |
 | `GET`    | `/verify-email?token=`                    | –                                                            |
 | `POST`   | `/resend-verification-email`              | Token                                                        |
 | `GET`    | `/me` · `/me/permissions` · `/me/roles`   | Token                                                        |
@@ -220,7 +222,7 @@ Everything is under `/api/v1`, except `GET /`, which returns the package informa
 | `GET`    | `/users/:id`                              | `users.read`                                                 |
 | `POST`   | `/users`                                  | `users.create`                                               |
 | `PUT`    | `/users/:id`                              | `users.update`, on your own account unless `root` or `admin` |
-| `DELETE` | `/users/:id`                              | `users.delete`                                               |
+| `DELETE` | `/users/:id`                              | `users.delete`, on your own account unless `root` or `admin` |
 | `POST`   | `/files/upload`                           | `files.create`                                               |
 
 <details>
@@ -245,6 +247,7 @@ Everything is under `/api/v1`, except `GET /`, which returns the package informa
 | Routes                                                           | Limit                                                  |
 | :--------------------------------------------------------------- | :----------------------------------------------------- |
 | Sign-in and sign-up                                              | 5 per 15 min per IP and login, then blocked for 30 min |
+| `/sessions/refresh`                                              | 10 per min per anonymous IP                            |
 | `/users`                                                         | 100 per min per user                                   |
 | `/admin/permissions`, `/admin/users`, `/admin/roles/permissions` | 200 per min per user                                   |
 | `/files/upload`                                                  | 10 per hour per user, then blocked for 1 h             |

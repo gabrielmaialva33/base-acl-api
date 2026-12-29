@@ -53,6 +53,15 @@ Content-Type: application/json
   "password": "password123"
 }
 
+### Refresh the session
+# Returns a new pair; each refresh token works only once
+POST {{baseUrl}}/api/v1/sessions/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "refresh_token_string"
+}
+
 ### Sign Up (Register)
 # Creates new user account and returns tokens
 POST {{baseUrl}}/api/v1/sessions/sign-up
