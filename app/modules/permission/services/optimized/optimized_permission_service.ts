@@ -274,7 +274,7 @@ export default class OptimizedPermissionService {
 
       return (
         (await this.checkResourceOwnership(userId, resource, resourceId)) ||
-        (await this.isAdministrator(userId))
+        (await this.canManageOthers(userId, resource, resourceId))
       )
     }
 
@@ -283,17 +283,38 @@ export default class OptimizedPermissionService {
   }
 
   /**
-   * Check if the user holds a role that manages records of other users
+   * Check if the user holds a role that manages records of other users.
+   * An admin manages everything but root accounts: changing the password of
+   * one would be enough to become root.
    */
-  private async isAdministrator(userId: number): Promise<boolean> {
-    const administrator = await User.query()
+  private async canManageOthers(
+    userId: number,
+    resource: string,
+    resourceId: number
+  ): Promise<boolean> {
+    if (await this.hasRole(userId, IRole.Slugs.ROOT)) {
+      return true
+    }
+
+    if (!(await this.hasRole(userId, IRole.Slugs.ADMIN))) {
+      return false
+    }
+
+    return (
+      resource !== IPermission.Resources.USERS ||
+      !(await this.hasRole(resourceId, IRole.Slugs.ROOT))
+    )
+  }
+
+  private async hasRole(userId: number, slug: IRole.Slugs): Promise<boolean> {
+    const user = await User.query()
       .where('id', userId)
       .whereHas('roles', (query) => {
-        query.whereIn('slug', [IRole.Slugs.ROOT, IRole.Slugs.ADMIN])
+        query.where('slug', slug)
       })
       .first()
 
-    return administrator !== null
+    return user !== null
   }
 
   /**
