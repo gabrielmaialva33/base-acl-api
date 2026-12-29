@@ -2,6 +2,7 @@ import { inject } from '@adonisjs/core'
 import User from '#modules/user/models/user'
 import Permission from '#modules/permission/models/permission'
 import IPermission from '#modules/permission/interfaces/permission_interface'
+import IRole from '#modules/role/interfaces/role_interface'
 import PermissionCacheService from '#modules/permission/services/cache/permission_cache_service'
 import PermissionInheritanceService from '#modules/permission/services/inheritance/permission_inheritance_service'
 
@@ -265,13 +266,34 @@ export default class OptimizedPermissionService {
       return true
     }
 
-    // If context is 'own', check ownership
-    if (context === 'own' && resourceId) {
-      return await this.checkResourceOwnership(userId, resource, resourceId)
+    // If context is 'own', the user must own the record or be an administrator
+    if (context === 'own') {
+      if (!resourceId) {
+        return false
+      }
+
+      return (
+        (await this.checkResourceOwnership(userId, resource, resourceId)) ||
+        (await this.isAdministrator(userId))
+      )
     }
 
     // Add more contextual checks as needed
     return true
+  }
+
+  /**
+   * Check if the user holds a role that manages records of other users
+   */
+  private async isAdministrator(userId: number): Promise<boolean> {
+    const administrator = await User.query()
+      .where('id', userId)
+      .whereHas('roles', (query) => {
+        query.whereIn('slug', [IRole.Slugs.ROOT, IRole.Slugs.ADMIN])
+      })
+      .first()
+
+    return administrator !== null
   }
 
   /**
