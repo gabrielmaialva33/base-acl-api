@@ -2,7 +2,7 @@ FROM library/postgres
 COPY ./init.sql /docker-entrypoint-initdb.d/
 
 # Build AdonisJS
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 # Set directory for all files
 WORKDIR /home/node
 # Copy over package.json files
@@ -20,7 +20,7 @@ RUN pnpm build
 
 
 # Build final runtime container
-FROM node:22-alpine
+FROM node:24-alpine
 # Set environment variables
 ENV NODE_ENV=development
 # Disable .env file loading
