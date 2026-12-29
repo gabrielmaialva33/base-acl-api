@@ -3,7 +3,12 @@ import { type AuthClientResponse, type GuardContract } from '@adonisjs/auth/type
 import type { HttpContext } from '@adonisjs/core/http'
 import jwt from 'jsonwebtoken'
 
-import { type JwtGuardOptions, type JwtUserProviderContract } from '#auth/guards/jwt/types'
+import {
+  type JwtGuardOptions,
+  type JwtGuardUser,
+  type JwtTokenType,
+  type JwtUserProviderContract,
+} from '#auth/guards/jwt/types'
 
 export class JwtGuard<
   UserProvider extends JwtUserProviderContract<unknown>,
@@ -47,13 +52,23 @@ export class JwtGuard<
   }
 
   /**
+   * Mark the token as an access token, the only type accepted by the guard
+   */
+  #accessTokenContent(
+    providerUser: JwtGuardUser<UserProvider[typeof symbols.PROVIDER_REAL_USER]>
+  ): Record<string, any> {
+    const type: JwtTokenType = 'access'
+    return { ...this.#options.content!(providerUser), type }
+  }
+
+  /**
    * Generate a JWT token for a given user.
    */
   async generate(user: UserProvider[typeof symbols.PROVIDER_REAL_USER]) {
     const providerUser = await this.#userProvider.createUserForGuard(user)
     // @ts-ignore
     const token = jwt.sign(
-      this.#options.content!(providerUser),
+      this.#accessTokenContent(providerUser),
       this.#options.secret,
       this.#options.expiresIn
         ? {
@@ -143,7 +158,7 @@ export class JwtGuard<
       })
     }
 
-    if (typeof payload !== 'object' || !('userId' in payload)) {
+    if (typeof payload !== 'object' || !('userId' in payload) || payload.type !== 'access') {
       const message = this.#ctx.i18n?.t('errors.unauthorized_access') || 'Unauthorized access'
       throw new errors.E_UNAUTHORIZED_ACCESS(message, {
         guardDriverName: this.driverName,
@@ -202,7 +217,7 @@ export class JwtGuard<
     const providerUser = await this.#userProvider.createUserForGuard(user)
     // @ts-ignore
     const token = jwt.sign(
-      this.#options.content!(providerUser),
+      this.#accessTokenContent(providerUser),
       this.#options.secret,
       this.#options.expiresIn
         ? {

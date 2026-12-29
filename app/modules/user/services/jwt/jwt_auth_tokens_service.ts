@@ -1,7 +1,7 @@
 import { inject } from '@adonisjs/core'
 
 import env from '#start/env'
-import { BaseJwtContent } from '#auth/guards/jwt/types'
+import { type BaseJwtContent, type JwtTokenType } from '#auth/guards/jwt/types'
 import JwtService from '#shared/jwt/jwt_service'
 
 export interface JwtContent extends BaseJwtContent {}
@@ -23,10 +23,14 @@ export default class JwtAuthTokensService {
   }
 
   private generateAccessToken(payload: JwtContent): Promise<string> {
-    return this.jwtService.sign(payload, env.get('APP_KEY'), '15m')
+    return this.sign(payload, 'access', '15m')
   }
 
   private generateRefreshToken(payload: JwtContent): Promise<string> {
-    return this.jwtService.sign(payload, env.get('APP_KEY'), '3d')
+    return this.sign(payload, 'refresh', '3d')
+  }
+
+  private sign(payload: JwtContent, type: JwtTokenType, expiresIn: string): Promise<string> {
+    return this.jwtService.sign({ ...payload, type }, env.get('APP_KEY'), expiresIn)
   }
 }

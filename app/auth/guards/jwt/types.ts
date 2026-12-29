@@ -39,6 +39,11 @@ export interface JwtUserProviderContract<RealUser> {
   findById(identifier: string | number | BigInt): Promise<JwtGuardUser<RealUser> | null>
 }
 
+/**
+ * Purpose of a signed token. The guard only accepts access tokens.
+ */
+export type JwtTokenType = 'access' | 'refresh'
+
 export type BaseJwtContent = {
   userId: string | number | BigInt
 }
