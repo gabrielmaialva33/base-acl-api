@@ -339,14 +339,11 @@ test.group('Users CRUD', (group) => {
   })
 
   test('should delete user (soft delete)', async ({ client, assert }) => {
-    const userRole = await Role.firstOrCreate(
-      { slug: IRole.Slugs.USER },
-      {
-        name: 'User',
-        slug: IRole.Slugs.USER,
-        description: 'Regular user role',
-      }
+    const adminRole = await Role.firstOrCreate(
+      { slug: IRole.Slugs.ADMIN },
+      { name: 'Admin', slug: IRole.Slugs.ADMIN }
     )
+    await assignPermissions(adminRole, [IPermission.Actions.DELETE])
 
     const authUser = await User.create({
       full_name: 'Auth User',
@@ -354,14 +351,7 @@ test.group('Users CRUD', (group) => {
       username: 'authuser',
       password: 'password123',
     })
-
-    await db.table('user_roles').insert({
-      user_id: authUser.id,
-      role_id: userRole.id,
-    })
-
-    // Assign delete permission to user role
-    await assignPermissions(userRole, [IPermission.Actions.DELETE])
+    await authUser.related('roles').sync([adminRole.id])
 
     const targetUser = await User.create({
       full_name: 'Delete Me',

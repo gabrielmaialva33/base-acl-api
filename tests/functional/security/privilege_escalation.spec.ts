@@ -105,4 +105,25 @@ test.group('Privilege escalation', (group) => {
     const stillValid = await User.verifyCredentials(root.email, 'password123')
     assert.equal(stillValid.id, root.id)
   })
+  test('should apply the ownership rule when a {actor} deletes a {target} account')
+    .with([
+      { actor: IRole.Slugs.ADMIN, target: IRole.Slugs.ROOT, status: 403 },
+      { actor: IRole.Slugs.EDITOR, target: IRole.Slugs.USER, status: 403 },
+      { actor: IRole.Slugs.ROOT, target: IRole.Slugs.ROOT, status: 204 },
+      { actor: IRole.Slugs.ADMIN, target: IRole.Slugs.USER, status: 204 },
+    ])
+    .run(async ({ client, assert }, { actor, target, status }) => {
+      const { user, role } = await createUserWithRole(actor, 'deleter')
+      const { user: victim } = await createUserWithRole(target, 'deleted')
+      const permission = await Permission.firstOrCreate(
+        { resource: IPermission.Resources.USERS, action: IPermission.Actions.DELETE },
+        { name: 'users.delete' }
+      )
+      await role.related('permissions').sync([permission.id])
+
+      const response = await client.delete(`/api/v1/users/${victim.id}`).loginAs(user)
+
+      response.assertStatus(status)
+      assert.equal((await User.find(victim.id)) === null, status === 204)
+    })
 })

@@ -285,7 +285,7 @@ export default class OptimizedPermissionService {
   /**
    * Check if the user holds a role that manages records of other users.
    * An admin manages everything but root accounts: changing the password of
-   * one would be enough to become root.
+   * one would be enough to become root, and deleting it would remove a root.
    */
   private async canManageOthers(
     userId: number,

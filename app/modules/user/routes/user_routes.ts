@@ -52,6 +52,8 @@ router
       .use(
         middleware.permission({
           permissions: `${IPermission.Resources.USERS}.${IPermission.Actions.DELETE}`,
+          context: IPermission.Contexts.OWN,
+          resourceIdParam: 'id',
         })
       )
       .as('user.delete')
