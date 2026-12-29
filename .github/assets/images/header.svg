@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
+<title id="t">Base ACL API</title>
+<desc id="d">Who can do what, decided before the controller runs. A matrix shows the users permissions of the root, admin, editor, user and guest roles.</desc>
+<style>.m{font:500 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#8FA6BD}.r{fill:#DCE6F0}</style>
+<rect width="1200" height="320" rx="16" fill="#0F1822"/>
+<rect x=".5" y=".5" width="1199" height="319" rx="15.5" fill="none" stroke="#26394D"/>
+<g transform="translate(64 66)">
+<text y="52" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="58" font-weight="700" fill="#F4F8FC" letter-spacing="-1.5">Base ACL API</text>
+<text y="100" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#B4C5D6">Who can do what, decided before</text>
+<text y="130" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#B4C5D6">the controller runs.</text>
+<text y="186" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17"><tspan fill="#3FC4A5">users</tspan><tspan fill="#5F7A94">.</tspan><tspan fill="#FFBE86">update</tspan><tspan fill="#5F7A94">.</tspan><tspan fill="#EA5167">own</tspan></text>
+<text y="209" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#7F97AE">resource.action.context</text>
+</g>
+<text x="869" y="78" text-anchor="middle" class="m">create</text>
+<text x="935" y="78" text-anchor="middle" class="m">read</text>
+<text x="1001" y="78" text-anchor="middle" class="m">update</text>
+<text x="1067" y="78" text-anchor="middle" class="m">delete</text>
+<text x="1133" y="78" text-anchor="middle" class="m">list</text>
+<text x="820" y="114" text-anchor="end" class="m r">root</text>
+<rect x="841" y="96" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M863 110l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="907" y="96" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M929 110l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="973" y="96" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M995 110l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1039" y="96" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M1061 110l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1105" y="96" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M1127 110l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="150" text-anchor="end" class="m r">admin</text>
+<rect x="841" y="132" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M863 146l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="907" y="132" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M929 146l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="973" y="132" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M995 146l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1039" y="132" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M1061 146l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1105" y="132" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M1127 146l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="186" text-anchor="end" class="m r">editor</text>
+<rect x="841" y="168" width="56" height="28" rx="6" fill="#1E2B3A" stroke="#38587A" fill-opacity="1"/>
+<path d="M864 182h10" stroke="#EA5167" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="907" y="168" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M929 182l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="973" y="168" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M995 182l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1039" y="168" width="56" height="28" rx="6" fill="#1E2B3A" stroke="#38587A" fill-opacity="1"/>
+<path d="M1062 182h10" stroke="#EA5167" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="1105" y="168" width="56" height="28" rx="6" fill="#1E2B3A" stroke="#38587A" fill-opacity="1"/>
+<path d="M1128 182h10" stroke="#EA5167" stroke-width="2.4" stroke-linecap="round"/>
+<text x="820" y="222" text-anchor="end" class="m r">user</text>
+<rect x="841" y="204" width="56" height="28" rx="6" fill="#1E2B3A" stroke="#38587A" fill-opacity="1"/>
+<path d="M864 218h10" stroke="#EA5167" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="907" y="204" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M929 218l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="973" y="204" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M995 218l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1039" y="204" width="56" height="28" rx="6" fill="#1E2B3A" stroke="#38587A" fill-opacity="1"/>
+<path d="M1062 218h10" stroke="#EA5167" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="1105" y="204" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M1127 218l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="258" text-anchor="end" class="m r">guest</text>
+<rect x="841" y="240" width="56" height="28" rx="6" fill="#1E2B3A" stroke="#38587A" fill-opacity="1"/>
+<path d="M864 254h10" stroke="#EA5167" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="907" y="240" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M929 254l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="973" y="240" width="56" height="28" rx="6" fill="#1E2B3A" stroke="#38587A" fill-opacity="1"/>
+<path d="M996 254h10" stroke="#EA5167" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="1039" y="240" width="56" height="28" rx="6" fill="#1E2B3A" stroke="#38587A" fill-opacity="1"/>
+<path d="M1062 254h10" stroke="#EA5167" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="1105" y="240" width="56" height="28" rx="6" fill="#3FC4A5" stroke="#3FC4A5" fill-opacity="0.92"/>
+<path d="M1127 254l4 4 8-8" stroke="#0F1822" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1161" y="296" text-anchor="end" class="m">users.*</text>
+</svg>
