@@ -12,6 +12,11 @@ namespace IRole {
     EDITOR = 'editor',
   }
 
+  /**
+   * Roles that only root can grant or remove
+   */
+  export const PRIVILEGED_SLUGS: Slugs[] = [Slugs.ROOT, Slugs.ADMIN]
+
   export interface RoleHierarchy {
     [key: string]: string[]
   }
