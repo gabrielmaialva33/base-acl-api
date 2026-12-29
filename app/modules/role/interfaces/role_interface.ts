@@ -1,5 +1,5 @@
-import LucidRepositoryInterface from '#shared/lucid/lucid_repository_interface'
-import Role from '#modules/role/models/role'
+import type LucidRepositoryInterface from '#shared/lucid/lucid_repository_interface'
+import type Role from '#modules/role/models/role'
 
 namespace IRole {
   export interface Repository extends LucidRepositoryInterface<typeof Role> {}

@@ -1,6 +1,6 @@
 import LucidRepository from '#shared/lucid/lucid_repository'
 import Permission from '#modules/permission/models/permission'
-import IPermission from '#modules/permission/interfaces/permission_interface'
+import type IPermission from '#modules/permission/interfaces/permission_interface'
 
 export default class PermissionRepository
   extends LucidRepository<typeof Permission>

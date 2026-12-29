@@ -1,7 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 
-import IRole from '#modules/role/interfaces/role_interface'
+import type IRole from '#modules/role/interfaces/role_interface'
 import ForbiddenException from '#exceptions/forbidden_exception'
 
 export default class AclMiddleware {

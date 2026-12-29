@@ -1,6 +1,6 @@
 import IRole from '#modules/role/interfaces/role_interface'
-import Role from '#modules/role/models/role'
-import { ModelAttributes } from '@adonisjs/lucid/types/model'
+import type Role from '#modules/role/models/role'
+import { type ModelAttributes } from '@adonisjs/lucid/types/model'
 
 export default [
   { name: 'Root', slug: IRole.Slugs.ROOT },

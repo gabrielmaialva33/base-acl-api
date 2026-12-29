@@ -1,6 +1,6 @@
-import User from '#modules/user/models/user'
-import LucidRepositoryInterface from '#shared/lucid/lucid_repository_interface'
-import { AccessToken } from '@adonisjs/auth/access_tokens'
+import type User from '#modules/user/models/user'
+import type LucidRepositoryInterface from '#shared/lucid/lucid_repository_interface'
+import { type AccessToken } from '@adonisjs/auth/access_tokens'
 
 namespace IUser {
   export interface Repository extends LucidRepositoryInterface<typeof User> {

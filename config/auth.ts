@@ -5,7 +5,7 @@ import { sessionGuard, sessionUserProvider } from '@adonisjs/auth/session'
 import { basicAuthGuard, basicAuthUserProvider } from '@adonisjs/auth/basic_auth'
 
 import { jwtGuard } from '#auth/guards/jwt/define_config'
-import { JwtGuardUser } from '#auth/guards/jwt/types'
+import { type JwtGuardUser } from '#auth/guards/jwt/types'
 
 const authConfig = defineConfig({
   default: 'jwt',

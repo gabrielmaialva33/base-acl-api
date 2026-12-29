@@ -1,8 +1,8 @@
-import { GuardConfigProvider } from '@adonisjs/auth/types'
+import { type GuardConfigProvider } from '@adonisjs/auth/types'
 import type { HttpContext } from '@adonisjs/core/http'
-import { Secret } from '@adonisjs/core/helpers'
+import { type Secret } from '@adonisjs/core/helpers'
 
-import { JwtGuardUser, JwtUserProviderContract } from '#auth/guards/jwt/types'
+import { type JwtGuardUser, type JwtUserProviderContract } from '#auth/guards/jwt/types'
 import { JwtGuard } from '#auth/guards/jwt/jwt'
 
 export function jwtGuard<UserProvider extends JwtUserProviderContract<unknown>>(config: {
