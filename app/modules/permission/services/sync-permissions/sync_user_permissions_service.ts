@@ -2,6 +2,7 @@ import { inject } from '@adonisjs/core'
 import { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import User from '#modules/user/models/user'
+import PermissionCacheService from '#modules/permission/services/cache/permission_cache_service'
 import NotFoundException from '#exceptions/not_found_exception'
 
 interface UserPermissionData {
@@ -12,6 +13,8 @@ interface UserPermissionData {
 
 @inject()
 export default class SyncUserPermissionsService {
+  constructor(private permissionCacheService: PermissionCacheService) {}
+
   async handle(userId: number, permissions: UserPermissionData[]): Promise<void> {
     const { i18n } = HttpContext.getOrFail()
     const user = await User.find(userId)
@@ -35,6 +38,7 @@ export default class SyncUserPermissionsService {
 
     // Sync permissions (this removes old permissions and adds new ones)
     await user.related('permissions').sync(syncData)
+    await this.permissionCacheService.invalidateUserCache(userId)
   }
 
   async attachPermission(
@@ -76,6 +80,8 @@ export default class SyncUserPermissionsService {
         [permissionId]: pivotData,
       })
     }
+
+    await this.permissionCacheService.invalidateUserCache(userId)
   }
 
   async revokePermission(userId: number, permissionId: number): Promise<void> {
@@ -90,5 +96,6 @@ export default class SyncUserPermissionsService {
     }
 
     await user.related('permissions').detach([permissionId])
+    await this.permissionCacheService.invalidateUserCache(userId)
   }
 }

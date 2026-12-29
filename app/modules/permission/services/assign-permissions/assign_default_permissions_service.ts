@@ -39,7 +39,7 @@ export default class AssignDefaultPermissionsService {
     const rootRole = await Role.findBy('slug', IRole.Slugs.ROOT)
     if (rootRole) {
       const allPermissions = await Permission.all()
-      await this.syncRolePermissionsService.handle(
+      await this.syncRolePermissionsService.syncWithoutCache(
         rootRole.id,
         allPermissions.map((p) => p.id)
       )
@@ -57,7 +57,7 @@ export default class AssignDefaultPermissionsService {
             .whereIn('action', [IPermission.Actions.READ, IPermission.Actions.LIST])
         })
 
-      await this.syncRolePermissionsService.handle(
+      await this.syncRolePermissionsService.syncWithoutCache(
         adminRole.id,
         adminPermissions.map((p) => p.id)
       )
@@ -83,7 +83,7 @@ export default class AssignDefaultPermissionsService {
             ])
         })
 
-      await this.syncRolePermissionsService.handle(
+      await this.syncRolePermissionsService.syncWithoutCache(
         userRole.id,
         userPermissions.map((p) => p.id)
       )
@@ -97,7 +97,7 @@ export default class AssignDefaultPermissionsService {
         .whereIn('action', [IPermission.Actions.READ, IPermission.Actions.LIST])
         .whereNotIn('resource', [IPermission.Resources.PERMISSIONS, IPermission.Resources.AUDIT])
 
-      await this.syncRolePermissionsService.handle(
+      await this.syncRolePermissionsService.syncWithoutCache(
         guestRole.id,
         guestPermissions.map((p) => p.id)
       )

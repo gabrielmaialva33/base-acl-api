@@ -1,11 +1,23 @@
 import { inject } from '@adonisjs/core'
 import { HttpContext } from '@adonisjs/core/http'
 import Role from '#modules/role/models/role'
+import PermissionCacheService from '#modules/permission/services/cache/permission_cache_service'
 import NotFoundException from '#exceptions/not_found_exception'
 
 @inject()
 export default class SyncRolePermissionsService {
+  constructor(private permissionCacheService: PermissionCacheService) {}
+
   async handle(roleId: number, permissionIds: number[]): Promise<void> {
+    await this.syncWithoutCache(roleId, permissionIds)
+    await this.permissionCacheService.invalidateAllUserCaches()
+  }
+
+  /**
+   * Sync without touching the cache. The migrations use it, as they run
+   * without Redis.
+   */
+  async syncWithoutCache(roleId: number, permissionIds: number[]): Promise<void> {
     try {
       const { i18n } = HttpContext.getOrFail()
       const role = await Role.find(roleId)
@@ -51,6 +63,8 @@ export default class SyncRolePermissionsService {
       }
       await role.related('permissions').attach(permissionIds)
     }
+
+    await this.permissionCacheService.invalidateAllUserCaches()
   }
 
   async detachPermissions(roleId: number, permissionIds: number[]): Promise<void> {
@@ -75,5 +89,7 @@ export default class SyncRolePermissionsService {
       }
       await role.related('permissions').detach(permissionIds)
     }
+
+    await this.permissionCacheService.invalidateAllUserCaches()
   }
 }

@@ -11,7 +11,7 @@ export default class PermissionCacheService {
   private readonly ROLE_TTL = 7200 // 2 hours in seconds
 
   /**
-   * Cache user permissions
+   * Cache user permissions, never past the expiration of a temporary one
    */
   async cacheUserPermissions(userId: number, permissions: Permission[]): Promise<void> {
     const key = this.USER_PERMISSIONS_KEY(userId)
@@ -23,7 +23,13 @@ export default class PermissionCacheService {
       context: p.context || 'any',
     }))
 
-    await redis.setex(key, this.DEFAULT_TTL, JSON.stringify(permissionData))
+    const ttl = this.secondsUntilNextExpiration(permissions)
+    if (ttl < 1) {
+      await redis.del(key)
+      return
+    }
+
+    await redis.setex(key, ttl, JSON.stringify(permissionData))
   }
 
   /**
@@ -292,6 +298,18 @@ export default class PermissionCacheService {
     if (keys.length > 0) {
       await redis.del(...keys)
     }
+  }
+
+  /**
+   * Direct permissions carry their expiration in the pivot table
+   */
+  private secondsUntilNextExpiration(permissions: Permission[]): number {
+    const expirations = permissions
+      .map((permission) => permission.$extras.pivot_expires_at)
+      .filter(Boolean)
+      .map((expiresAt) => Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000))
+
+    return Math.min(this.DEFAULT_TTL, ...expirations)
   }
 
   private readonly USER_PERMISSIONS_KEY = (userId: number) => `${this.CACHE_PREFIX}:user:${userId}`

@@ -2,6 +2,7 @@ import { BaseCommand } from '@adonisjs/core/ace'
 import type { CommandOptions } from '@adonisjs/core/types/ace'
 
 import AssignDefaultPermissionsService from '#modules/permission/services/assign-permissions/assign_default_permissions_service'
+import PermissionCacheService from '#modules/permission/services/cache/permission_cache_service'
 
 export default class SyncPermissions extends BaseCommand {
   static commandName = 'permission:sync'
@@ -17,6 +18,9 @@ export default class SyncPermissions extends BaseCommand {
     try {
       const service = await this.app.container.make(AssignDefaultPermissionsService)
       await service.run()
+
+      const cacheService = await this.app.container.make(PermissionCacheService)
+      await cacheService.invalidateAllUserCaches()
 
       this.logger.success('✅ Permissions created and assigned to roles successfully!')
     } catch (error) {
