@@ -91,5 +91,10 @@ export default defineConfig({
       pattern: 'resources/lang/**/*.{json,yaml,yml}',
       reloadServer: false,
     },
+    {
+      // Required by pnpm to install the production dependencies inside the build
+      pattern: 'pnpm-workspace.yaml',
+      reloadServer: false,
+    },
   ],
 })
