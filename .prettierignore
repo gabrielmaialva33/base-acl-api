@@ -1,0 +1,4 @@
+pnpm-lock.yaml
+
+# Email templates: whitespace is part of the rendered content
+resources/views/**/*.edge
