@@ -135,7 +135,8 @@ select u.id, r.id from users u, roles r
 where u.email = 'you@example.com' and r.slug = 'root';
 ```
 
-After that, use `PUT /api/v1/admin/roles/attach` for everyone else.
+After that, use `PUT /api/v1/admin/roles/attach` for everyone else. It replaces the current roles of the user, and only
+`root` can grant or remove `root` and `admin`.
 
 ## How a request is authorized
 
@@ -158,8 +159,11 @@ flowchart LR
   class no deny
 ```
 
-- If the cached list does not contain the permission, the check goes back to the database, so a new grant works at once.
-- Tokens are stateless: there is no session to revoke and no refresh endpoint yet.
+- If the cached list does not contain the permission, the check goes back to the database, so a new grant works at once. Revoking through the API or
+  `node ace permission:sync` clears the cache, so it works at once too; a change made directly in the database can take up
+  to 1 h.
+- Only the access token is accepted as a credential; the refresh token gets a 401. Tokens are stateless: there is no
+  session to revoke and no refresh endpoint yet.
 - The role routes (`/api/v1/admin/roles`) check the role itself through the `acl` middleware and are not audited.
 
 ## Roles and permissions
@@ -195,11 +199,11 @@ router
   )
 ```
 
-| Context              | What is enforced today                                                                                                                                                                                                                                                                               |
-| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `any`                | The permission is enough                                                                                                                                                                                                                                                                             |
-| `own`                | The record must belong to the user, or the user must be `root` or `admin`. Ownership is implemented for `users`; for other resources only administrators pass until you add a rule in [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
-| `team`, `department` | Reserved names. **Not enforced**: there are no team or department tables, and the check passes                                                                                                                                                                                                       |
+| Context              | What is enforced today                                                                                                                                                                                                                                                                                                                          |
+| :------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `any`                | The permission is enough                                                                                                                                                                                                                                                                                                                        |
+| `own`                | The record must belong to the user, or the user must be `root` or `admin`. An `admin` cannot change a `root` account. Ownership is implemented for `users`; for other resources only administrators pass until you add a rule in [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
+| `team`, `department` | Reserved names. **Not enforced**: there are no team or department tables, and the check passes                                                                                                                                                                                                                                                  |
 
 ## Endpoints
 

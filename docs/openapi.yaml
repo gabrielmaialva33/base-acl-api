@@ -717,7 +717,7 @@ paths:
     put:
       operationId: updateUser
       summary: Update user
-      description: Update your own account, or any account with the ROOT or ADMIN role (email and username cannot be changed)
+      description: Update your own account, or any account with the ROOT or ADMIN role, except that an ADMIN cannot update a ROOT account (email and username cannot be changed)
       tags:
         - Users
       parameters:
@@ -804,7 +804,7 @@ paths:
     put:
       operationId: attachRoles
       summary: Attach roles to user
-      description: Assign roles to a user (requires ADMIN or ROOT role)
+      description: Replace the roles of a user (requires ADMIN or ROOT role; only ROOT can grant or remove ROOT and ADMIN)
       tags:
         - Roles
       requestBody:

@@ -135,7 +135,8 @@ select u.id, r.id from users u, roles r
 where u.email = 'voce@example.com' and r.slug = 'root';
 ```
 
-Depois disso, use `PUT /api/v1/admin/roles/attach` para os demais.
+Depois disso, use `PUT /api/v1/admin/roles/attach` para os demais. Ele substitui os papéis atuais do usuário, e só `root`
+pode dar ou tirar `root` e `admin`.
 
 ## Como uma requisição é autorizada
 
@@ -158,8 +159,11 @@ flowchart LR
   class no deny
 ```
 
-- Se a lista em cache não tem a permissão, a checagem volta ao banco, então uma concessão nova vale na hora.
-- Os tokens não têm estado: não há sessão para revogar nem, por enquanto, endpoint de refresh.
+- Se a lista em cache não tem a permissão, a checagem volta ao banco, então uma concessão nova vale na hora. Revogar
+  pela API ou pelo `node ace permission:sync` limpa o cache, então também vale na hora; uma mudança feita direto no banco
+  pode levar até 1 h.
+- Só o access token vale como credencial; o refresh token recebe 401. Os tokens não têm estado: não há sessão para
+  revogar nem, por enquanto, endpoint de refresh.
 - As rotas de papéis (`/api/v1/admin/roles`) conferem o próprio papel pelo middleware `acl` e não são auditadas.
 
 ## Papéis e permissões
@@ -196,11 +200,11 @@ router
   )
 ```
 
-| Contexto             | O que é aplicado hoje                                                                                                                                                                                                                                                                                                    |
-| :------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `any`                | Basta ter a permissão                                                                                                                                                                                                                                                                                                    |
-| `own`                | O registro precisa ser do próprio usuário, ou o usuário precisa ser `root` ou `admin`. A checagem de dono existe para `users`; nos outros recursos, só administradores passam até você criar uma regra em [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
-| `team`, `department` | Nomes reservados. **Não aplicados**: não há tabelas de time ou departamento, e a checagem passa                                                                                                                                                                                                                          |
+| Contexto             | O que é aplicado hoje                                                                                                                                                                                                                                                                                                                                            |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `any`                | Basta ter a permissão                                                                                                                                                                                                                                                                                                                                            |
+| `own`                | O registro precisa ser do próprio usuário, ou o usuário precisa ser `root` ou `admin`. Um `admin` não altera uma conta `root`. A checagem de dono existe para `users`; nos outros recursos, só administradores passam até você criar uma regra em [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
+| `team`, `department` | Nomes reservados. **Não aplicados**: não há tabelas de time ou departamento, e a checagem passa                                                                                                                                                                                                                                                                  |
 
 ## Endpoints
 
