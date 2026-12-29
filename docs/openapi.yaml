@@ -25,7 +25,7 @@ info:
 
     ### Token Management
 
-    - **Access Token Lifetime**: 1 hour
+    - **Access Token Lifetime**: 15 minutes
     - **Refresh Token Lifetime**: 3 days
     - **Token Format**: JWT Bearer token
 
