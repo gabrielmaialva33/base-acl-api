@@ -17,7 +17,7 @@
 > Um ponto de partida para APIs que precisam de usuários, papéis e permissões: login com JWT, cinco papéis com herança,
 > permissão conferida por rota e cada decisão gravada em um log de auditoria.
 
-<img src=".github/assets/images/demo.svg" width="88%" alt="Terminal: bob entra com o papel user, lista usuários com 200, tem uma exclusão recusada com 403, e as duas decisões estão em audit_logs.">
+<img src=".github/assets/images/demo.svg" width="88%" alt="Terminal: bob entra com o papel user, lê a própria conta com 200, tem uma exclusão recusada com 403, e as duas decisões estão em audit_logs.">
 
 </div>
 
@@ -173,7 +173,7 @@ Permissões efetivas depois da herança, como as migrations criam:
 
 | Recurso       | `root` | `admin`    | `editor`           | `user`             | `guest`    |
 | :------------ | :----- | :--------- | :----------------- | :----------------- | :--------- |
-| `users`       | todas  | todas      | read, update       | read, update, list | read, list |
+| `users`       | todas  | todas      | read, update       | read, update       | read       |
 | `roles`       | todas  | todas      | –                  | read, list         | read, list |
 | `permissions` | todas  | read, list | –                  | –                  | –          |
 | `files`       | todas  | todas      | create, read, list | create, read, list | read, list |
@@ -187,9 +187,9 @@ e a hierarquia em [`role_interface.ts`](app/modules/role/interfaces/role_interfa
 `node ace permission:sync`.
 
 > [!IMPORTANT]
-> As permissões padrão têm o contexto `any`: valem para **todos** os registros do recurso. Por exemplo, quem tem
-> `users.read` pode ler qualquer usuário. Para limitar uma rota aos registros do próprio usuário, dê um contexto a ela,
-> como faz o `PUT /users/:id`.
+> As permissões padrão têm o contexto `any`: valem para **todos** os registros do recurso. Por exemplo,
+> `files.read` alcança os arquivos de qualquer usuário. Para limitar uma rota aos registros do próprio usuário, dê um
+> contexto a ela, como fazem as rotas `/users/:id`.
 
 ### Proteja uma rota
 
@@ -220,7 +220,7 @@ Tudo fica em `/api/v1`, menos `GET /`, que devolve as informações do pacote.
 | `POST`   | `/resend-verification-email`              | Token                                                    |
 | `GET`    | `/me` · `/me/permissions` · `/me/roles`   | Token                                                    |
 | `GET`    | `/users`                                  | `users.list`                                             |
-| `GET`    | `/users/:id`                              | `users.read`                                             |
+| `GET`    | `/users/:id`                              | `users.read`, na própria conta, salvo `root` e `admin`   |
 | `POST`   | `/users`                                  | `users.create`                                           |
 | `PUT`    | `/users/:id`                              | `users.update`, na própria conta, salvo `root` e `admin` |
 | `DELETE` | `/users/:id`                              | `users.delete`, na própria conta, salvo `root` e `admin` |

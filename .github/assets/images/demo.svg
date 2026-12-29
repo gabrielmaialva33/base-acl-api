@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" aria-labelledby="t">
-<title id="t">Terminal: bob signs in with the user role, lists users with 200, is refused a delete with 403, and both decisions are in audit_logs</title>
+<title id="t">Terminal: bob signs in with the user role, reads their own account with 200, is refused a delete with 403, and both decisions are in audit_logs</title>
 <rect x=".5" y=".5" width="959" height="379" rx="12" fill="#0F1822" stroke="#26394D"/>
 <path d="M1 40h958" stroke="#26394D"/>
 <circle cx="24" cy="20.500" r="6" fill="#EA5167"/><circle cx="44" cy="20.500" r="6" fill="#FFBE86"/><circle cx="64" cy="20.500" r="6" fill="#3FC4A5"/>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15">
 <text x="28" y="76" xml:space="preserve"><tspan fill="#3FC4A5">$ </tspan><tspan fill="#DCE6F0">curl -X POST :3333/api/v1/sessions/sign-in -d </tspan><tspan fill="#FFBE86">&#x27;uid=bob@example.com&amp;password=…&#x27;</tspan></text>
 <text x="28" y="101" xml:space="preserve"><tspan fill="#8FA6BD">  {&quot;id&quot;:2,&quot;roles&quot;:[{&quot;slug&quot;:&quot;user&quot;}],&quot;auth&quot;:{&quot;access_token&quot;:&quot;eyJhbGciOiJI…&quot;}}</tspan></text>
-<text x="28" y="151" xml:space="preserve"><tspan fill="#3FC4A5">$ </tspan><tspan fill="#DCE6F0">curl :3333/api/v1/users </tspan><tspan fill="#FFBE86">-H &quot;authorization: Bearer $TOKEN&quot;</tspan></text>
-<text x="28" y="176" xml:space="preserve"><tspan fill="#3FC4A5">  200 </tspan><tspan fill="#8FA6BD">{&quot;meta&quot;:{&quot;total&quot;:2,&quot;per_page&quot;:10,&quot;current_page&quot;:1},&quot;data&quot;:[…]}</tspan></text>
+<text x="28" y="151" xml:space="preserve"><tspan fill="#3FC4A5">$ </tspan><tspan fill="#DCE6F0">curl :3333/api/v1/users/2 </tspan><tspan fill="#FFBE86">-H &quot;authorization: Bearer $TOKEN&quot;</tspan></text>
+<text x="28" y="176" xml:space="preserve"><tspan fill="#3FC4A5">  200 </tspan><tspan fill="#8FA6BD">{&quot;id&quot;:2,&quot;email&quot;:&quot;bob@example.com&quot;,&quot;username&quot;:&quot;bob&quot;,…}</tspan></text>
 <text x="28" y="226" xml:space="preserve"><tspan fill="#3FC4A5">$ </tspan><tspan fill="#DCE6F0">curl -X DELETE :3333/api/v1/users/1 </tspan><tspan fill="#FFBE86">-H &quot;authorization: Bearer $TOKEN&quot;</tspan></text>
 <text x="28" y="251" xml:space="preserve"><tspan fill="#EA5167">  403 </tspan><tspan fill="#8FA6BD">{&quot;status&quot;:403,&quot;message&quot;:&quot;Insufficient permissions. Required: users.delete&quot;}</tspan></text>
 <text x="28" y="301" xml:space="preserve"><tspan fill="#3FC4A5">$ </tspan><tspan fill="#DCE6F0">psql -c </tspan><tspan fill="#FFBE86">&quot;select user_id, resource, action, result from audit_logs&quot;</tspan></text>
-<text x="28" y="326" xml:space="preserve"><tspan fill="#8FA6BD">  2 | users | list   | </tspan><tspan fill="#3FC4A5">granted</tspan></text>
+<text x="28" y="326" xml:space="preserve"><tspan fill="#8FA6BD">  2 | users | read   | </tspan><tspan fill="#3FC4A5">granted</tspan></text>
 <text x="28" y="351" xml:space="preserve"><tspan fill="#8FA6BD">  2 | users | delete | </tspan><tspan fill="#EA5167">denied</tspan></text>
 </g>
 </svg>

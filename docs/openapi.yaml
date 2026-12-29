@@ -663,7 +663,7 @@ paths:
     get:
       operationId: listUsers
       summary: List users
-      description: Get a paginated list of users with optional search and sorting
+      description: Get a paginated list of users with optional search and sorting (ROOT and ADMIN by default)
       tags:
         - Users
       parameters:
@@ -688,6 +688,8 @@ paths:
                           $ref: '#/components/schemas/User'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
 
     post:
       operationId: createUser
@@ -737,7 +739,7 @@ paths:
     get:
       operationId: getUserById
       summary: Get user by ID
-      description: Retrieve a specific user's details
+      description: Retrieve your own details, or those of any user with the ROOT or ADMIN role
       tags:
         - Users
       parameters:
@@ -751,6 +753,8 @@ paths:
                 $ref: '#/components/schemas/User'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
         '404':
           $ref: '#/components/responses/NotFoundError'
 

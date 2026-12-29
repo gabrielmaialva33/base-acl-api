@@ -17,7 +17,7 @@
 > A starting point for APIs that need users, roles and permissions: JWT sign-in, five roles with inheritance,
 > permissions checked per route and every decision written to an audit log.
 
-<img src=".github/assets/images/demo.svg" width="88%" alt="Terminal: bob signs in with the user role, lists users with 200, is refused a delete with 403, and both decisions are in audit_logs.">
+<img src=".github/assets/images/demo.svg" width="88%" alt="Terminal: bob signs in with the user role, reads their own account with 200, is refused a delete with 403, and both decisions are in audit_logs.">
 
 </div>
 
@@ -173,7 +173,7 @@ Effective permissions after inheritance, as created by the migrations:
 
 | Resource      | `root` | `admin`    | `editor`           | `user`             | `guest`    |
 | :------------ | :----- | :--------- | :----------------- | :----------------- | :--------- |
-| `users`       | all    | all        | read, update       | read, update, list | read, list |
+| `users`       | all    | all        | read, update       | read, update       | read       |
 | `roles`       | all    | all        | –                  | read, list         | read, list |
 | `permissions` | all    | read, list | –                  | –                  | –          |
 | `files`       | all    | all        | create, read, list | create, read, list | read, list |
@@ -187,8 +187,8 @@ and the hierarchy in [`role_interface.ts`](app/modules/role/interfaces/role_inte
 `node ace permission:sync`.
 
 > [!IMPORTANT]
-> Default permissions have the context `any`: they apply to **every** record of the resource. For example, `users.read`
-> lets its holder read any user. To limit a route to the user's own records, give it a context, as `PUT /users/:id` does.
+> Default permissions have the context `any`: they apply to **every** record of the resource. For example, `files.read`
+> covers the files of every user. To limit a route to the user's own records, give it a context, as the `/users/:id` routes do.
 
 ### Protect a route
 
@@ -219,7 +219,7 @@ Everything is under `/api/v1`, except `GET /`, which returns the package informa
 | `POST`   | `/resend-verification-email`              | Token                                                        |
 | `GET`    | `/me` · `/me/permissions` · `/me/roles`   | Token                                                        |
 | `GET`    | `/users`                                  | `users.list`                                                 |
-| `GET`    | `/users/:id`                              | `users.read`                                                 |
+| `GET`    | `/users/:id`                              | `users.read`, on your own account unless `root` or `admin`   |
 | `POST`   | `/users`                                  | `users.create`                                               |
 | `PUT`    | `/users/:id`                              | `users.update`, on your own account unless `root` or `admin` |
 | `DELETE` | `/users/:id`                              | `users.delete`, on your own account unless `root` or `admin` |
