@@ -206,109 +206,99 @@ test.group('Users CRUD', (group) => {
     })
   })
 
-  test('should update user', async ({ client, assert }) => {
-    const userRole = await Role.firstOrCreate(
-      { slug: IRole.Slugs.USER },
-      {
-        name: 'User',
-        slug: IRole.Slugs.USER,
-        description: 'Regular user role',
-      }
-    )
+  // Helper function to create a user holding the given role and users.update
+  async function createUpdater(slug: IRole.Slugs, username: string) {
+    const role = await Role.firstOrCreate({ slug }, { name: slug, slug })
+    await assignPermissions(role, [IPermission.Actions.UPDATE])
 
-    const authUser = await User.create({
-      full_name: 'Auth User',
-      email: 'auth@example.com',
-      username: 'authuser',
+    const user = await User.create({
+      full_name: 'Original Name',
+      email: `${username}@example.com`,
+      username,
       password: 'password123',
     })
+    await user.related('roles').sync([role.id])
 
-    await db.table('user_roles').insert({
-      user_id: authUser.id,
-      role_id: userRole.id,
-    })
+    return user
+  }
 
-    // Assign update permission to user role
-    await assignPermissions(userRole, [IPermission.Actions.UPDATE])
-
-    const targetUser = await User.create({
-      full_name: 'Old Name',
-      email: 'olduser@example.com',
-      username: 'olduser',
-      password: 'password123',
-    })
-
-    const updateData = {
-      full_name: 'Updated Name',
-    }
+  test('should let a user update their own account', async ({ client, assert }) => {
+    const user = await createUpdater(IRole.Slugs.USER, 'selfupdater')
 
     const response = await client
-      .put(`/api/v1/users/${targetUser.id}`)
-      .json(updateData)
-      .loginAs(authUser)
+      .put(`/api/v1/users/${user.id}`)
+      .json({
+        full_name: 'Updated Name',
+        password: 'newpassword123',
+        password_confirmation: 'newpassword123',
+      })
+      .loginAs(user)
 
     response.assertStatus(200)
-    response.assertBodyContains({
-      id: targetUser.id,
-      full_name: updateData.full_name,
-      email: targetUser.email,
-      username: targetUser.username,
-    })
+    response.assertBodyContains({ id: user.id, full_name: 'Updated Name' })
 
-    await targetUser.refresh()
-    assert.equal(targetUser.full_name, updateData.full_name)
+    const updated = await User.verifyCredentials(user.email, 'newpassword123')
+    assert.equal(updated.id, user.id)
   })
 
+  test('should not let the {$self} role update another user')
+    .with([IRole.Slugs.USER, IRole.Slugs.EDITOR])
+    .run(async ({ client, assert }, slug) => {
+      const authUser = await createUpdater(slug, 'attacker')
+      const targetUser = await createUpdater(IRole.Slugs.USER, 'victim')
+
+      const response = await client
+        .put(`/api/v1/users/${targetUser.id}`)
+        .json({
+          full_name: 'Hijacked',
+          password: 'hijacked123',
+          password_confirmation: 'hijacked123',
+        })
+        .loginAs(authUser)
+
+      response.assertStatus(403)
+
+      await targetUser.refresh()
+      assert.equal(targetUser.full_name, 'Original Name')
+      const stillValid = await User.verifyCredentials(targetUser.email, 'password123')
+      assert.equal(stillValid.id, targetUser.id)
+    })
+
+  test('should let the {$self} role update another user')
+    .with([IRole.Slugs.ROOT, IRole.Slugs.ADMIN])
+    .run(async ({ client, assert }, slug) => {
+      const authUser = await createUpdater(slug, 'manager')
+      const targetUser = await createUpdater(IRole.Slugs.USER, 'managed')
+
+      const response = await client
+        .put(`/api/v1/users/${targetUser.id}`)
+        .json({ full_name: 'Updated Name' })
+        .loginAs(authUser)
+
+      response.assertStatus(200)
+
+      await targetUser.refresh()
+      assert.equal(targetUser.full_name, 'Updated Name')
+    })
+
   test('should not update email or username', async ({ client, assert }) => {
-    const userRole = await Role.firstOrCreate(
-      { slug: IRole.Slugs.USER },
-      {
-        name: 'User',
-        slug: IRole.Slugs.USER,
-        description: 'Regular user role',
-      }
-    )
-
-    const authUser = await User.create({
-      full_name: 'Auth User',
-      email: 'auth@example.com',
-      username: 'authuser',
-      password: 'password123',
-    })
-
-    await db.table('user_roles').insert({
-      user_id: authUser.id,
-      role_id: userRole.id,
-    })
-
-    // Assign update permission to user role
-    await assignPermissions(userRole, [IPermission.Actions.UPDATE])
-
-    const originalEmail = 'original@example.com'
-    const originalUsername = 'originaluser'
-
-    const targetUser = await User.create({
-      full_name: 'Target User',
-      email: originalEmail,
-      username: originalUsername,
-      password: 'password123',
-    })
+    const user = await createUpdater(IRole.Slugs.USER, 'originaluser')
 
     const response = await client
-      .put(`/api/v1/users/${targetUser.id}`)
+      .put(`/api/v1/users/${user.id}`)
       .json({
         email: 'newemail@example.com',
         username: 'newusername',
         full_name: 'Updated User',
       })
-      .loginAs(authUser)
+      .loginAs(user)
 
     response.assertStatus(200)
 
-    await targetUser.refresh()
-    assert.equal(targetUser.email, originalEmail)
-    assert.equal(targetUser.username, originalUsername)
-    assert.equal(targetUser.full_name, 'Updated User')
+    await user.refresh()
+    assert.equal(user.email, 'originaluser@example.com')
+    assert.equal(user.username, 'originaluser')
+    assert.equal(user.full_name, 'Updated User')
   })
 
   test('should delete user (soft delete)', async ({ client, assert }) => {
