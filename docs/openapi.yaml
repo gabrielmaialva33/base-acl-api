@@ -5,7 +5,7 @@ info:
   description: |
     ## Welcome to Base ACL API
 
-    A robust authentication and access control API built with AdonisJS v6. This API provides comprehensive user management, role-based access control, and file management capabilities.
+    A robust authentication and access control API built with AdonisJS v7. This API provides comprehensive user management, role-based access control, and file management capabilities.
 
     ### Key Features
 

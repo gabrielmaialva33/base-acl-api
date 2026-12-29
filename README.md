@@ -4,9 +4,9 @@
 
 <p>
   <a href="https://github.com/gabrielmaialva33/base-acl-api/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/gabrielmaialva33/base-acl-api/ci.yml?branch=master&style=flat-square&label=CI&labelColor=0F1822&logo=githubactions&logoColor=white"></a>
-  <a href="https://adonisjs.com/"><img alt="AdonisJS 6" src="https://img.shields.io/badge/AdonisJS-6-5A45FF?style=flat-square&labelColor=0F1822&logo=adonisjs&logoColor=white"></a>
-  <a href=".nvmrc"><img alt="Node.js 22" src="https://img.shields.io/badge/Node.js-22-5FA04E?style=flat-square&labelColor=0F1822&logo=nodedotjs&logoColor=white"></a>
-  <a href="tsconfig.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&labelColor=0F1822&logo=typescript&logoColor=white"></a>
+  <a href="https://adonisjs.com/"><img alt="AdonisJS 7" src="https://img.shields.io/badge/AdonisJS-7-5A45FF?style=flat-square&labelColor=0F1822&logo=adonisjs&logoColor=white"></a>
+  <a href=".nvmrc"><img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&labelColor=0F1822&logo=nodedotjs&logoColor=white"></a>
+  <a href="tsconfig.json"><img alt="TypeScript 6" src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&labelColor=0F1822&logo=typescript&logoColor=white"></a>
   <a href="docker-compose.yml"><img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&labelColor=0F1822&logo=postgresql&logoColor=white"></a>
   <a href="docker-compose.yml"><img alt="Redis" src="https://img.shields.io/badge/Redis-cache-FF4438?style=flat-square&labelColor=0F1822&logo=redis&logoColor=white"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-8FA6BD?style=flat-square&labelColor=0F1822"></a>
@@ -93,7 +93,7 @@ Files up to 5 MB on local disk, S3, R2, Spaces or Google Cloud Storage. Messages
 
 ## Quick start
 
-You need **Node.js 22**, **pnpm** and **Docker**. Node 24 and newer do not run the test suite yet.
+You need **Node.js 24** or newer, **pnpm** and **Docker**.
 
 ```bash
 git clone https://github.com/gabrielmaialva33/base-acl-api.git
@@ -271,7 +271,7 @@ that matter first:
 
 - **Social sign-in:** credentials for Discord, Facebook, GitHub, Google, LinkedIn, Spotify and Twitter are read by
   [`config/ally.ts`](config/ally.ts), with no callback route.
-- **Queues:** `@rlanz/bull-queue` is registered, with no job. Emails are sent during the request.
+- **Queues:** none. Emails are sent during the request.
 - **PostgREST:** starts with the compose files, but the `web_anon` role it uses must be created in the database first.
 
 </details>
