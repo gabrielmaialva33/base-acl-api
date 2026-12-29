@@ -51,14 +51,6 @@ export default await Env.create(new URL('../', import.meta.url), {
   REDIS_PASSWORD: Env.schema.string.optional(),
   /*
   |----------------------------------------------------------
-  | Variables for @rlanz/bull-queue
-  |----------------------------------------------------------
-  */
-  QUEUE_REDIS_HOST: Env.schema.string.optional({ format: 'host' }),
-  QUEUE_REDIS_PORT: Env.schema.number.optional(),
-  QUEUE_REDIS_PASSWORD: Env.schema.string.optional(),
-  /*
-  |----------------------------------------------------------
   | Variables for configuring the limiter package
   |----------------------------------------------------------
   */
