@@ -1,542 +1,396 @@
-<h1 align="center">
-  <img src=".github/assets/images/img1.png" height="200" alt="acl">
-</h1>
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/github/license/gabrielmaialva33/base-acl-api?color=00b8d3?style=flat&logo=appveyor" alt="License" />
-  <img src="https://img.shields.io/github/languages/top/gabrielmaialva33/base-acl-api?style=flat&logo=appveyor" alt="GitHub top language" >
-  <img src="https://img.shields.io/github/languages/count/gabrielmaialva33/base-acl-api?style=flat&logo=appveyor" alt="GitHub language count" >
-  <img src="https://img.shields.io/github/repo-size/gabrielmaialva33/base-acl-api?style=flat&logo=appveyor" alt="Repository size" >
-  <img src="https://wakatime.com/badge/user/e61842d0-c588-4586-96a3-f0448a434be4/project/b0347a5f-cacf-486d-bd2d-b91d3e6cb570.svg?style=flat&logo=appveyor" alt="Wakatime" >
-  <a href="https://github.com/gabrielmaialva33/base-rbac-api/commits/master">
-    <img src="https://img.shields.io/github/last-commit/gabrielmaialva33/base-acl-api?style=flat&logo=appveyor" alt="GitHub last commit" >
-    <img src="https://img.shields.io/badge/feito%20por-Maia-15c3d6?style=flat&logo=appveyor" alt="Maia" >
-  </a>
+<img src=".github/assets/images/header.svg" width="100%" alt="Base ACL API: quem pode fazer o quê, decidido antes de o controller rodar. Uma matriz mostra as permissões de users de cada papel.">
+
+<p>
+  <a href="https://github.com/gabrielmaialva33/base-acl-api/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/gabrielmaialva33/base-acl-api/ci.yml?branch=master&style=flat-square&label=CI&labelColor=0F1822&logo=githubactions&logoColor=white"></a>
+  <a href="https://adonisjs.com/"><img alt="AdonisJS 6" src="https://img.shields.io/badge/AdonisJS-6-5A45FF?style=flat-square&labelColor=0F1822&logo=adonisjs&logoColor=white"></a>
+  <a href=".nvmrc"><img alt="Node.js 22" src="https://img.shields.io/badge/Node.js-22-5FA04E?style=flat-square&labelColor=0F1822&logo=nodedotjs&logoColor=white"></a>
+  <a href="tsconfig.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&labelColor=0F1822&logo=typescript&logoColor=white"></a>
+  <a href="docker-compose.yml"><img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&labelColor=0F1822&logo=postgresql&logoColor=white"></a>
+  <a href="docker-compose.yml"><img alt="Redis" src="https://img.shields.io/badge/Redis-cache-FF4438?style=flat-square&labelColor=0F1822&logo=redis&logoColor=white"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-8FA6BD?style=flat-square&labelColor=0F1822"></a>
 </p>
 
-<br>
+<p><a href="README.md">English</a> · <b>Português (Brasil)</b></p>
 
-<p align="center">
-    <a href="README.md">English</a>
-    ·
-    <a href="README-pt.md">Portuguese</a>
-</p>
+> Um ponto de partida para APIs que precisam de usuários, papéis e permissões: login com JWT, cinco papéis com herança,
+> permissão conferida por rota e cada decisão gravada em um log de auditoria.
 
-<p align="center">
-  <a href="#bookmark-about">Sobre</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="#computer-technologies">Tecnologias</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="#wrench-tools">Ferramentas</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="#package-installation">Instalação</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="#memo-license">Licença</a>
-</p>
+<img src=".github/assets/images/demo.svg" width="88%" alt="Terminal: bob entra com o papel user, lista usuários com 200, tem uma exclusão recusada com 403, e as duas decisões estão em audit_logs.">
 
-<br>
+</div>
 
-## :bookmark: Sobre
+> [!NOTE]
+> **Isto é uma base para clonar, não uma lib para instalar.** Copie o repositório, fique com os módulos de que precisa e
+> acrescente os seus recursos ao catálogo de permissões.
 
-**Base ACL** é uma API modular de controle de acesso construída com AdonisJS v6 que fornece uma base robusta para
-autenticação e controle de acesso baseado em papéis. A API segue princípios de arquitetura limpa com clara separação de
-responsabilidades e foi projetada para servir como base para múltiplos projetos.
+## Sumário
 
-### 🏗️ Visão Geral da Arquitetura
+- [Visão geral](#visão-geral)
+- [Começo rápido](#começo-rápido)
+- [Como uma requisição é autorizada](#como-uma-requisição-é-autorizada)
+- [Papéis e permissões](#papéis-e-permissões)
+- [Endpoints](#endpoints)
+- [Configuração](#configuração)
+- [Docker](#docker)
+- [Desenvolvimento](#desenvolvimento)
+- [Licença](#licença)
 
-```mermaid
-graph TB
-    subgraph "Camada Cliente"
-        WEB[Aplicações Web]
-        MOB[Aplicações Mobile]
-        API[APIs Externas]
-    end
+## Visão geral
 
-    subgraph "Gateway API - v1"
-        ROUTES["/api/v1/*"]
-        MW[Stack de Middleware]
-    end
+<table>
+<tr>
+<td width="33%" valign="top">
 
-    subgraph "Módulos"
-        AUTH[Módulo Auth<br/>JWT, Sessões]
-        USER[Módulo Usuário<br/>CRUD, Perfil]
-        ROLE[Módulo Papel<br/>RBAC, Hierarquia]
-        PERM[Módulo Permissão<br/>Contextual, Herança]
-        FILE[Módulo Arquivo<br/>Upload, Armazenamento]
-        AUDIT[Módulo Auditoria<br/>Logs, Analytics]
-        HEALTH[Módulo Saúde<br/>Status, Monitoramento]
-    end
+### 🔐 Login com JWT
 
-    subgraph "Serviços Core"
-        JWT[Serviço JWT]
-        HASH[Serviço Hash]
-        VALIDATOR[Serviço Validador]
-        STORAGE[Serviço Armazenamento]
-    end
+Cadastro e login por e-mail ou username, senhas com hash Argon2id, access token de 15 minutos e refresh token de 3
+dias.
 
-    subgraph "Camada de Dados"
-        TS[(PostgreSQL<br/>Banco Principal)]
-        REDIS[(Redis<br/>Cache & Sessões)]
-        PGREST[PostgREST<br/>API REST Auto-gerada]
-    end
+</td>
+<td width="33%" valign="top">
 
-    WEB --> ROUTES
-    MOB --> ROUTES
-    API --> ROUTES
+### 👥 Papéis com herança
 
-    ROUTES --> MW
-    MW --> AUTH
-    MW --> USER
-    MW --> ROLE
-    MW --> PERM
-    MW --> FILE
-    MW --> AUDIT
-    MW --> HEALTH
+`root`, `admin`, `editor`, `user` e `guest`. Um papel recebe as permissões dos papéis abaixo dele, e um usuário também
+pode ter permissões diretas com data de validade.
 
-    AUTH --> JWT
-    AUTH --> HASH
-    USER --> VALIDATOR
-    FILE --> STORAGE
-    PERM --> REDIS
-    AUDIT --> TS
+</td>
+<td width="33%" valign="top">
 
-    USER --> TS
-    ROLE --> TS
-    PERM --> TS
-    AUTH --> TS
-    AUTH --> REDIS
-    AUDIT --> TS
+### 🎯 Permissão por rota
 
-    TS --> PGREST
+`recurso.ação`, com um contexto opcional como `own`. Declarada na rota e conferida por um middleware antes de o
+controller rodar.
 
-    style ROUTES fill:#4A90E2
-    style TS fill:#336791
-    style REDIS fill:#DC382D
-    style PGREST fill:#008080
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📋 Log de auditoria
+
+Cada verificação de permissão fica em `audit_logs` com usuário, recurso, ação, resultado, motivo, IP e user agent.
+
+</td>
+<td valign="top">
+
+### 🚦 Limite de requisições
+
+Limites separados para login, API, administração e uploads, guardados em Redis, PostgreSQL ou memória.
+
+</td>
+<td valign="top">
+
+### 📤 Uploads e i18n
+
+Arquivos de até 5 MB em disco local, S3, R2, Spaces ou Google Cloud Storage. Mensagens em inglês, português e espanhol.
+
+</td>
+</tr>
+</table>
+
+## Começo rápido
+
+Você precisa de **Node.js 22**, **pnpm** e **Docker**. A suíte de testes ainda não roda no Node 24 ou mais novo.
+
+```bash
+git clone https://github.com/gabrielmaialva33/base-acl-api.git
+cd base-acl-api
+pnpm install
+
+cp .env.example .env
+node ace generate:key                                             # preenche a APP_KEY, que também assina os tokens
+
+docker compose -f docker-compose.dev.yml up -d postgres redis
+docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
 ```
 
-### 🔐 Fluxo de Autenticação
+O cadastro envia um e-mail de verificação e falha sem um servidor SMTP. Para usar o container do Mailpit acima, ajuste
+no `.env`:
 
-```mermaid
-sequenceDiagram
-    participant C as Cliente
-    participant API as Gateway API
-    participant AUTH as Módulo Auth
-    participant JWT as Serviço JWT
-    participant DB as PostgreSQL
-    participant REDIS as Cache Redis
-
-    C->>API: POST /api/v1/sessions/sign-in
-    API->>AUTH: Validar credenciais
-    AUTH->>DB: Buscar usuário por email
-    DB-->>AUTH: Dados do usuário
-    AUTH->>AUTH: Verificar hash da senha
-    AUTH->>JWT: Gerar tokens
-    JWT-->>AUTH: Tokens de acesso & refresh
-    AUTH->>REDIS: Armazenar sessão
-    AUTH-->>C: Retornar tokens + dados do usuário
-
-    Note over C,API: Requisições subsequentes
-
-    C->>API: GET /api/v1/users (Bearer token)
-    API->>AUTH: Validar JWT
-    AUTH->>REDIS: Verificar sessão
-    REDIS-->>AUTH: Sessão válida
-    AUTH-->>API: Usuário autenticado
-    API-->>C: Retornar recurso protegido
+```ini
+SMTP_HOST=127.0.0.1
+SMTP_PORT=1025
 ```
 
-### 📁 Estrutura Modular
+Depois crie as tabelas e suba a API:
 
-```mermaid
-graph TD
-    subgraph "Estrutura da Aplicação"
-        APP[app/]
-        MODULES[modules/]
-
-        subgraph "Módulo Usuário"
-            USER_M[user/]
-        end
-        subgraph "Módulo Papel"
-            ROLE_M[role/]
-        end
-        subgraph "Módulo Permissão"
-            PERM_M[permission/]
-        end
-        subgraph "Módulo Arquivo"
-            FILE_M[file/]
-        end
-        subgraph "Módulo Auditoria"
-            AUDIT_M[audit/]
-        end
-        subgraph "Módulo Saúde"
-            HEALTH_M[health/]
-        end
-        subgraph "Módulo Propriedade"
-            OWNER_M[ownership/]
-        end
-    end
-
-    APP --> MODULES
-    MODULES --> USER_M
-    MODULES --> ROLE_M
-    MODULES --> PERM_M
-    MODULES --> FILE_M
-    MODULES --> AUDIT_M
-    MODULES --> HEALTH_M
-    MODULES --> OWNER_M
+```bash
+node ace migration:run      # também cria os papéis e permissões padrão
+pnpm dev                    # http://localhost:3333
+curl http://localhost:3333/api/v1/health
 ```
 
-## 🌟 Principais Funcionalidades
+Os e-mails chegam em <http://localhost:8025>. O `node ace db:seed` cria 20 usuários de exemplo com a senha `123456`.
 
-### Funcionalidades Core
+### Crie o primeiro administrador
 
-- **🔐 Autenticação JWT**: Autenticação segura baseada em tokens com refresh tokens
-- **👥 Controle de Acesso Baseado em Papéis**: Permissões refinadas com papéis ROOT, ADMIN, USER, EDITOR e GUEST
-- **📁 Arquitetura Modular**: Clara separação de responsabilidades com módulos de funcionalidades
-- **🗄️ PostgreSQL**: Banco de dados robusto e confiável
-- **🚀 API RESTful**: Endpoints bem estruturados seguindo princípios REST
-- **📤 Upload de Arquivos**: Manipulação segura de arquivos com múltiplos drivers de armazenamento
-- **🏥 Monitoramento de Saúde**: Endpoints integrados para verificação de saúde
-- **🔒 Segurança em Primeiro Lugar**: Hash de senhas, CORS, rate limiting pronto
-- **📝 Validação de Requisições**: DTOs com validação em tempo de execução
-- **🌐 Pronto para i18n**: Suporte a internacionalização integrado
-- **🔗 Integração PostgREST**: API REST auto-gerada para acesso direto ao banco
+Todo cadastro recebe o papel `user`. Promova a primeira conta no banco:
 
-### Funcionalidades Avançadas de ACL
+```sql
+insert into user_roles (user_id, role_id)
+select u.id, r.id from users u, roles r
+where u.email = 'voce@example.com' and r.slug = 'root';
+```
 
-- **🎯 Permissões Contextuais**: Suporte para contextos `own`, `any`, `team` e `department`
-- **🔄 Herança de Permissões**: Herança automática de permissões através da hierarquia de papéis
-- **📋 Trilha de Auditoria Completa**: Rastreamento de todas as verificações de permissão e tentativas de acesso
-- **⚡ Permissões em Cache Redis**: Verificação de permissões de alta performance com cache inteligente
-- **🏢 Propriedade de Recursos**: Sistema de propriedade integrado com suporte a contextos de equipe e departamento
-- **🔍 Controle Granular de Permissões**: Sistema de permissões baseado em Recurso + Ação + Contexto
+Depois disso, use `PUT /api/v1/admin/roles/attach` para os demais.
 
-### Esquema do Banco de Dados
+## Como uma requisição é autorizada
+
+```mermaid
+flowchart LR
+  client([Cliente]) -->|Bearer token| auth["auth<br/>valida o JWT"]
+  auth --> limit["throttle<br/>limite por usuário"]
+  limit --> perm["permission<br/>recurso.ação"]
+  perm -->|concedida| ctrl["controller<br/>e service"]
+  perm -->|negada| no["403"]
+  perm <-->|cache de 1 h| redis[("Redis")]
+  perm --> audit[("audit_logs")]
+  ctrl --> pg[("PostgreSQL")]
+
+  classDef step fill:#38587A,stroke:#0F1822,color:#fff
+  classDef data fill:#3FC4A5,stroke:#0F1822,color:#0F1822
+  classDef deny fill:#EA5167,stroke:#0F1822,color:#fff
+  class auth,limit,perm,ctrl step
+  class redis,audit,pg data
+  class no deny
+```
+
+- Se a lista em cache não tem a permissão, a checagem volta ao banco, então uma concessão nova vale na hora.
+- Os tokens não têm estado: não há sessão para revogar nem, por enquanto, endpoint de refresh.
+- As rotas de papéis (`/api/v1/admin/roles`) conferem o próprio papel pelo middleware `acl` e não são auditadas.
+
+## Papéis e permissões
+
+Permissões efetivas depois da herança, como as migrations criam:
+
+| Recurso       | `root` | `admin`    | `editor`           | `user`             | `guest`    |
+| :------------ | :----- | :--------- | :----------------- | :----------------- | :--------- |
+| `users`       | todas  | todas      | read, update       | read, update, list | read, list |
+| `roles`       | todas  | todas      | –                  | read, list         | read, list |
+| `permissions` | todas  | read, list | –                  | –                  | –          |
+| `files`       | todas  | todas      | create, read, list | create, read, list | read, list |
+| `settings`    | todas  | todas      | –                  | read               | read       |
+| `reports`     | todas  | todas      | –                  | read               | read       |
+| `audit`       | todas  | todas      | –                  | –                  | –          |
+
+Os padrões ficam em
+[`assign_default_permissions_service.ts`](app/modules/permission/services/assign-permissions/assign_default_permissions_service.ts)
+e a hierarquia em [`role_interface.ts`](app/modules/role/interfaces/role_interface.ts). Depois de editar, rode
+`node ace permission:sync`.
+
+> [!IMPORTANT]
+> As permissões padrão têm o contexto `any`: valem para **todos** os registros do recurso. Por exemplo, quem tem
+> `users.update` pode alterar qualquer usuário. Restrinja a rota com um contexto antes de ir para produção.
+
+### Proteja uma rota
+
+```ts
+router
+  .put('/:id', [UsersController, 'update'])
+  .use(
+    middleware.permission({ permissions: 'users.update', context: 'own', resourceIdParam: 'id' })
+  )
+```
+
+| Contexto             | O que é aplicado hoje                                                                                                                                                                                                                                                                 |
+| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `any`                | Basta ter a permissão                                                                                                                                                                                                                                                                 |
+| `own`                | O registro precisa ser do próprio usuário, **inclusive para administradores**. Implementado para `users`; os outros recursos são recusados até você criar uma regra em [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
+| `team`, `department` | Nomes reservados. **Não aplicados**: não há tabelas de time ou departamento, e a checagem passa                                                                                                                                                                                       |
+
+## Endpoints
+
+Tudo fica em `/api/v1`, menos `GET /`, que devolve as informações do pacote.
+
+| Método   | Caminho                                   | Exige          |
+| :------- | :---------------------------------------- | :------------- |
+| `GET`    | `/health`                                 | –              |
+| `POST`   | `/sessions/sign-up` · `/sessions/sign-in` | –              |
+| `GET`    | `/verify-email?token=`                    | –              |
+| `POST`   | `/resend-verification-email`              | Token          |
+| `GET`    | `/me` · `/me/permissions` · `/me/roles`   | Token          |
+| `GET`    | `/users`                                  | `users.list`   |
+| `GET`    | `/users/:id`                              | `users.read`   |
+| `POST`   | `/users`                                  | `users.create` |
+| `PUT`    | `/users/:id`                              | `users.update` |
+| `DELETE` | `/users/:id`                              | `users.delete` |
+| `POST`   | `/files/upload`                           | `files.create` |
+
+<details>
+<summary><b>Administração</b></summary>
+
+| Método | Caminho                                               | Exige                   |
+| :----- | :---------------------------------------------------- | :---------------------- |
+| `GET`  | `/admin/roles`                                        | Papel `root` ou `admin` |
+| `PUT`  | `/admin/roles/attach`                                 | Papel `root` ou `admin` |
+| `GET`  | `/admin/permissions`                                  | `permissions.list`      |
+| `POST` | `/admin/permissions`                                  | `permissions.create`    |
+| `PUT`  | `/admin/roles/permissions/sync` · `attach` · `detach` | `permissions.update`    |
+| `PUT`  | `/admin/users/permissions/sync`                       | `permissions.update`    |
+| `GET`  | `/admin/users/:id/permissions`                        | `permissions.list`      |
+| `POST` | `/admin/users/:id/permissions/check`                  | `permissions.list`      |
+
+</details>
+
+<details>
+<summary><b>Limites de requisição</b></summary>
+
+| Rotas                                                            | Limite                                                     |
+| :--------------------------------------------------------------- | :--------------------------------------------------------- |
+| Login e cadastro                                                 | 5 a cada 15 min por IP e login; depois, bloqueio de 30 min |
+| `/users`                                                         | 100 por min por usuário                                    |
+| `/admin/permissions`, `/admin/users`, `/admin/roles/permissions` | 200 por min por usuário                                    |
+| `/files/upload`                                                  | 10 por hora por usuário; depois, bloqueio de 1 h           |
+| `GET /`                                                          | 60 por min por usuário, 20 por min por IP anônimo          |
+
+Definidos em [`start/limiter.ts`](start/limiter.ts); `LIMITER_STORE` escolhe `redis`, `database` ou `memory`.
+
+</details>
+
+Os formatos de requisição e resposta estão em [`docs/openapi.yaml`](docs/openapi.yaml), com requisições prontas em
+[`docs/api.http`](docs/api.http). Para navegar na referência, rode `pnpm dlx serve docs` e abra `/redoc.html`.
+
+## Configuração
+
+O [`.env.example`](.env.example) lista todas as variáveis e o [`start/env.ts`](start/env.ts) as valida na subida. As que
+importam primeiro:
+
+| Variável           | O que faz                                                               |
+| :----------------- | :---------------------------------------------------------------------- |
+| `APP_KEY`          | Chave de criptografia e segredo do JWT. Trocar invalida todos os tokens |
+| `APP_URL`          | Base do link no e-mail de verificação                                   |
+| `DB_*` · `REDIS_*` | Conexões com PostgreSQL e Redis                                         |
+| `SMTP_*`           | Servidor e remetente dos e-mails                                        |
+| `DRIVE_DISK`       | `fs`, `s3`, `r2`, `spaces` ou `gcs`                                     |
+
+<details>
+<summary><b>Configurado, mas ainda sem uso nas rotas</b></summary>
+
+- **Login social:** as credenciais de Discord, Facebook, GitHub, Google, LinkedIn, Spotify e Twitter são lidas por
+  [`config/ally.ts`](config/ally.ts), sem rota de callback.
+- **Filas:** o `@rlanz/bull-queue` está registrado, sem nenhum job. Os e-mails saem durante a requisição.
+- **PostgREST:** sobe com os arquivos do compose, mas o papel `web_anon` que ele usa precisa ser criado antes no banco.
+
+</details>
+
+## Docker
+
+O compose roda a API, PostgreSQL, Redis e PostgREST. No `.env`, defina `HOST=0.0.0.0` para a API responder fora do
+container e um `SMTP_HOST` que o container alcance.
+
+```bash
+docker compose up -d --build
+docker compose exec app node ace migration:run --force
+curl http://localhost:3334/api/v1/health
+```
+
+## Desenvolvimento
+
+```bash
+pnpm test            # testes unitários
+pnpm test:e2e        # testes unitários e funcionais
+pnpm lint
+pnpm typecheck
+pnpm format
+pnpm build           # build de produção em ./build
+```
+
+Os testes precisam do PostgreSQL com o banco `db_testing`, que o compose cria, e do Redis. A conexão vem do
+[`.env.test`](.env.test). **A execução esvazia as tabelas e desfaz as migrations**, então nunca aponte para dados que
+você quer manter.
+
+<details>
+<summary><b>Layout do repositório</b></summary>
+
+| Caminho                | O que é                                                                                     |
+| :--------------------- | :------------------------------------------------------------------------------------------ |
+| `app/modules/`         | Uma pasta por domínio: `user`, `role`, `permission`, `ownership`, `file`, `audit`, `health` |
+| `app/auth/guards/jwt/` | O guard JWT                                                                                 |
+| `app/middleware/`      | `auth`, `permission`, `acl`, `ownership` e detecção de idioma                               |
+| `app/shared/`          | Repositório base do Lucid e serviço de JWT                                                  |
+| `config/` · `start/`   | Configuração, validação do ambiente, rotas, middlewares e limites                           |
+| `database/`            | Migrations, factories e seeders                                                             |
+| `resources/`           | Traduções e templates de e-mail                                                             |
+| `tests/`               | Suítes `unit` e `functional` (Japa)                                                         |
+| `docs/`                | OpenAPI, Redoc e requisições HTTP                                                           |
+
+</details>
+
+<details>
+<summary><b>Modelo de dados</b></summary>
 
 ```mermaid
 erDiagram
-    USERS ||--o{ USER_ROLES : possui
-    ROLES ||--o{ USER_ROLES : possui
-    USERS ||--o{ USER_PERMISSIONS : possui
-    USERS ||--o{ FILES : envia
-    ROLES ||--o{ ROLE_PERMISSIONS : possui
-    PERMISSIONS ||--o{ ROLE_PERMISSIONS : possui
-    PERMISSIONS ||--o{ USER_PERMISSIONS : possui
-    USERS ||--o{ AUDIT_LOGS : gera
+  users ||--o{ user_roles : has
+  roles ||--o{ user_roles : "assigned in"
+  roles ||--o{ role_permissions : has
+  permissions ||--o{ role_permissions : "granted in"
+  users ||--o{ user_permissions : has
+  permissions ||--o{ user_permissions : "granted in"
+  users ||--o{ files : uploads
+  users ||--o{ audit_logs : generates
 
-    USERS {
-        bigint id PK
-        string first_name
-        string last_name
-        string email UK
-        string username UK
-        string password
-        string avatar_url
-        boolean is_online
-        timestamp deleted_at
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    ROLES {
-        bigint id PK
-        string name
-        string slug UK
-        string description
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    PERMISSIONS {
-        bigint id PK
-        string name UK
-        string resource
-        string action
-        string context
-        string description
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    USER_ROLES {
-        bigint id PK
-        bigint user_id FK
-        bigint role_id FK
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    ROLE_PERMISSIONS {
-        bigint id PK
-        bigint role_id FK
-        bigint permission_id FK
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    USER_PERMISSIONS {
-        bigint id PK
-        bigint user_id FK
-        bigint permission_id FK
-        boolean granted
-        timestamp expires_at
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    AUDIT_LOGS {
-        bigint id PK
-        bigint user_id FK
-        string resource
-        string action
-        string context
-        bigint resource_id
-        string result
-        string reason
-        string ip_address
-        string user_agent
-        json metadata
-        timestamp created_at
-    }
-
-    FILES {
-        bigint id PK
-        bigint owner_id FK
-        string client_name
-        string file_name
-        bigint file_size
-        string file_type
-        string file_category
-        string url
-        timestamp created_at
-        timestamp updated_at
-    }
+  users {
+    int id PK
+    string full_name
+    string email UK
+    string username UK
+    string password
+    boolean is_deleted
+    jsonb metadata
+  }
+  roles {
+    int id PK
+    string name
+    string slug UK
+  }
+  permissions {
+    int id PK
+    string name UK
+    string resource
+    string action
+    string context
+  }
+  user_roles {
+    int user_id FK
+    int role_id FK
+  }
+  role_permissions {
+    int role_id FK
+    int permission_id FK
+  }
+  user_permissions {
+    int user_id FK
+    int permission_id FK
+    boolean granted
+    timestamp expires_at
+  }
+  files {
+    int id PK
+    int owner_id FK
+    string file_name
+    string file_category
+    string url
+  }
+  audit_logs {
+    int id PK
+    int user_id FK
+    string resource
+    string action
+    string result
+    string reason
+  }
 ```
 
-<br>
+</details>
 
-## :computer: Tecnologias
+## Licença
 
-- **[Typescript](https://www.typescriptlang.org/)**
-- **[Node.js](https://nodejs.org/)**
-- **[AdonisJS](https://adonisjs.com/)**
-- **[PostgreSQL](https://www.postgresql.org/)**
-- **[Redis](https://redis.io/)** - Armazenamento de dados em memória
-- **[PostgREST](https://postgrest.org/)** - API REST auto-gerada
-- **[Docker](https://www.docker.com/)**
+[MIT](LICENSE) © [Gabriel Maia](https://github.com/gabrielmaialva33)
 
-<br>
-
-## :wrench: Ferramentas
-
-- **[WebStorm](https://www.jetbrains.com/webstorm/)**
-- **[Insomnia](https://insomnia.rest/)**
-- **[DataGrip](https://www.jetbrains.com/datagrip/)**
-
-<br>
-
-## :package: Instalação
-
-### :heavy_check_mark: **Pré-requisitos**
-
-Os seguintes softwares devem estar instalados:
-
-- **[Node.js](https://nodejs.org/en/)**
-- **[Git](https://git-scm.com/)**
-- **[NPM](https://www.npmjs.com/)** or **[Yarn](https://yarnpkg.com/)**
-- **[PostgreSQL](https://www.postgresql.org/download/)** or **[Docker](https://www.docker.com/get-started/)**
-
-<br>
-
-### :arrow_down: **Clonando o repositório**
-
-```sh
-  $ git clone https://github.com/gabrielmaialva33/base-acl-api.git
-```
-
-<br>
-
-### :arrow_forward: **Rodando o backend**
-
-- :package: API
-
-```sh
-  $ cd base-acl-api
-  # Instalação de dependências.
-  $ yarn # ou npm install
-  # Configuração ambiente de sistema
-  $ cp .env.example .env
-  # Criação de banco de dados.
-  $ node ace migration:run # ou docker-compose up --build
-  # Iniciar API
-  $ node ace serve --hmr # ou pnpm dev
-```
-
-<br>
-
-## :twisted_rightwards_arrows: Rotas da API
-
-A API é versionada e todos os endpoints são prefixados com `/api/v1/`. Abaixo está a estrutura completa de rotas:
-
-### 🛣️ Organização das Rotas
-
-```mermaid
-graph LR
-    subgraph "Rotas Públicas"
-        HOME[GET /]
-        HEALTH[GET /api/v1/health]
-        SIGNIN[POST /api/v1/sessions/sign-in]
-        SIGNUP[POST /api/v1/sessions/sign-up]
-    end
-
-    subgraph "Rotas Protegidas"
-        subgraph "Rotas de Usuário"
-            USER_LIST[GET /api/v1/users]
-            USER_GET[GET /api/v1/users/:id]
-            USER_CREATE[POST /api/v1/users]
-            USER_UPDATE[PUT /api/v1/users/:id]
-            USER_DELETE[DELETE /api/v1/users/:id]
-        end
-
-        subgraph "Rotas Admin"
-            ROLE_LIST[GET /api/v1/admin/roles]
-            ROLE_ATTACH[PUT /api/v1/admin/roles/attach]
-        end
-
-        subgraph "Rotas de Arquivo"
-            FILE_UPLOAD[POST /api/v1/files/upload]
-        end
-    end
-
-    style HOME fill:#90EE90
-    style HEALTH fill:#90EE90
-    style SIGNIN fill:#90EE90
-    style SIGNUP fill:#90EE90
-    style ROLE_LIST fill:#FFB6C1
-    style ROLE_ATTACH fill:#FFB6C1
-```
-
-### 📋 Detalhes das Rotas
-
-| Método     | Endpoint                                    | Descrição                           | Auth Obrigatória | Permissão/Papel    |
-| ---------- | ------------------------------------------- | ----------------------------------- | ---------------- | ------------------ |
-| **GET**    | `/`                                         | Informações da API                  | ❌               | -                  |
-| **GET**    | `/api/v1/health`                            | Verificação de saúde                | ❌               | -                  |
-| **POST**   | `/api/v1/sessions/sign-in`                  | Login de usuário                    | ❌               | -                  |
-| **POST**   | `/api/v1/sessions/sign-up`                  | Registro de usuário                 | ❌               | -                  |
-| **GET**    | `/api/v1/verify-email`                      | Verificar email do usuário          | ❌               | -                  |
-| **POST**   | `/api/v1/resend-verification-email`         | Reenviar email de verificação       | ✅               | -                  |
-| **GET**    | `/api/v1/me`                                | Obter perfil do usuário atual       | ✅               | -                  |
-| **GET**    | `/api/v1/me/permissions`                    | Obter permissões do usuário atual   | ✅               | -                  |
-| **GET**    | `/api/v1/me/roles`                          | Obter papéis do usuário atual       | ✅               | -                  |
-| **GET**    | `/api/v1/users`                             | Listar usuários (paginado)          | ✅               | users.list         |
-| **GET**    | `/api/v1/users/:id`                         | Obter usuário por ID                | ✅               | users.read         |
-| **POST**   | `/api/v1/users`                             | Criar usuário                       | ✅               | users.create       |
-| **PUT**    | `/api/v1/users/:id`                         | Atualizar usuário                   | ✅               | users.update       |
-| **DELETE** | `/api/v1/users/:id`                         | Deletar usuário                     | ✅               | users.delete       |
-| **GET**    | `/api/v1/admin/roles`                       | Listar papéis                       | ✅               | ROOT, ADMIN        |
-| **PUT**    | `/api/v1/admin/roles/attach`                | Atribuir papel ao usuário           | ✅               | ROOT, ADMIN        |
-| **GET**    | `/api/v1/admin/permissions`                 | Listar permissões                   | ✅               | permissions.list   |
-| **POST**   | `/api/v1/admin/permissions`                 | Criar permissão                     | ✅               | permissions.create |
-| **PUT**    | `/api/v1/admin/roles/permissions/sync`      | Sincronizar permissões do papel     | ✅               | permissions.update |
-| **PUT**    | `/api/v1/admin/roles/permissions/attach`    | Anexar permissões ao papel          | ✅               | permissions.update |
-| **PUT**    | `/api/v1/admin/roles/permissions/detach`    | Desanexar permissões do papel       | ✅               | permissions.update |
-| **PUT**    | `/api/v1/admin/users/permissions/sync`      | Sincronizar permissões do usuário   | ✅               | permissions.update |
-| **GET**    | `/api/v1/admin/users/:id/permissions`       | Obter permissões diretas do usuário | ✅               | permissions.list   |
-| **POST**   | `/api/v1/admin/users/:id/permissions/check` | Verificar permissões do usuário     | ✅               | permissions.list   |
-| **POST**   | `/api/v1/files/upload`                      | Upload de arquivo                   | ✅               | files.create       |
-
-### 🔄 Fluxo de Requisição/Resposta
-
-```mermaid
-sequenceDiagram
-    participant Cliente
-    participant Router
-    participant Middleware
-    participant Controller
-    participant Service
-    participant Repository
-    participant Database
-
-    Cliente->>Router: Requisição HTTP
-    Router->>Middleware: Match de Rota
-
-    alt Rota Protegida
-        Middleware->>Middleware: Verificação Auth
-        Middleware->>Middleware: Verificação ACL
-    end
-
-    Middleware->>Controller: Requisição Validada
-    Controller->>Service: Lógica de Negócio
-    Service->>Repository: Acesso aos Dados
-    Repository->>Database: Query
-    Database-->>Repository: Resultado
-    Repository-->>Service: Entidade/DTO
-    Service-->>Controller: Dados de Resposta
-    Controller-->>Cliente: Resposta HTTP
-```
-
-### 🔐 Sistema de Permissões
-
-O sistema avançado de permissões suporta controle de acesso contextual:
-
-```mermaid
-graph TD
-    subgraph "Estrutura de Permissão"
-        P[Permissão]
-        P --> R[Recurso]
-        P --> A[Ação]
-        P --> C[Contexto]
-
-        R --> |exemplos| R1[users]
-        R --> |exemplos| R2[files]
-        R --> |exemplos| R3[permissions]
-
-        A --> |exemplos| A1[create]
-        A --> |exemplos| A2[read]
-        A --> |exemplos| A3[update]
-        A --> |exemplos| A4[delete]
-        A --> |exemplos| A5[list]
-
-        C --> |exemplos| C1[own - Apenas recursos próprios]
-        C --> |exemplos| C2[any - Qualquer recurso]
-        C --> |exemplos| C3[team - Recursos da equipe]
-        C --> |exemplos| C4[department - Recursos do departamento]
-    end
-```
-
-#### Hierarquia de Papéis e Herança
-
-```
-ROOT
-├── ADMIN (herda todas as permissões ROOT)
-│   ├── USER (herda permissões básicas ADMIN)
-│   │   └── GUEST (herda permissões limitadas USER)
-│   └── EDITOR (herda permissões de conteúdo ADMIN)
-       └── USER (herda de EDITOR)
-```
-
-#### Exemplos de Contexto
-
-- `users.update.own` - Pode atualizar apenas o próprio perfil
-- `users.update.any` - Pode atualizar qualquer usuário
-- `files.delete.team` - Pode deletar arquivos de membros da equipe
-- `reports.read.department` - Pode ler relatórios do próprio departamento
-
-### 📥 Coleção Insomnia
-
-Obtenha a coleção completa da API para o
-Insomnia: [Download](https://raw.githubusercontent.com/gabrielmaialva33/base-acl-api/master/.github/assets/insomnia/Insomnia.json.zip)
-
-## :memo: Licença
-
-O projeto está sobre a licença [MIT](./LICENSE) ❤️
-
-Gostou? Deixe uma estrela para ajudar o projeto ⭐
-
-<br>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/gabrielmaialva33/gabrielmaialva33/master/assets/gray0_ctp_on_line.svg?sanitize=true" />
-</p>
-
-<p align="center">
-  &copy; 2017-present <a href="https://github.com/gabrielmaialva33/" target="_blank">Maia</a>
-</p>
+<div align="center">
+<img src=".github/assets/images/footer.svg" width="100%" alt="">
+</div>

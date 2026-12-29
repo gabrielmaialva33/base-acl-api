@@ -1,542 +1,396 @@
-<h1 align="center">
-  <img src=".github/assets/images/img1.png" height="200" alt="acl">
-</h1>
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/github/license/gabrielmaialva33/base-acl-api?color=00b8d3?style=flat&logo=appveyor" alt="License" />
-  <img src="https://img.shields.io/github/languages/top/gabrielmaialva33/base-acl-api?style=flat&logo=appveyor" alt="GitHub top language" >
-  <img src="https://img.shields.io/github/languages/count/gabrielmaialva33/base-acl-api?style=flat&logo=appveyor" alt="GitHub language count" >
-  <img src="https://img.shields.io/github/repo-size/gabrielmaialva33/base-acl-api?style=flat&logo=appveyor" alt="Repository size" >
-  <img src="https://wakatime.com/badge/user/e61842d0-c588-4586-96a3-f0448a434be4/project/b0347a5f-cacf-486d-bd2d-b91d3e6cb570.svg?style=flat&logo=appveyor" alt="Wakatime" >
-  <a href="https://github.com/gabrielmaialva33/base-acl-api/commits/master">
-    <img src="https://img.shields.io/github/last-commit/gabrielmaialva33/base-acl-api?style=flat&logo=appveyor" alt="GitHub last commit" >
-    <img src="https://img.shields.io/badge/made%20by-Maia-15c3d6?style=flat&logo=appveyor" alt="Maia" >  
-  </a>
+<img src=".github/assets/images/header.svg" width="100%" alt="Base ACL API: who can do what, decided before the controller runs. A matrix shows the users permissions of each role.">
+
+<p>
+  <a href="https://github.com/gabrielmaialva33/base-acl-api/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/gabrielmaialva33/base-acl-api/ci.yml?branch=master&style=flat-square&label=CI&labelColor=0F1822&logo=githubactions&logoColor=white"></a>
+  <a href="https://adonisjs.com/"><img alt="AdonisJS 6" src="https://img.shields.io/badge/AdonisJS-6-5A45FF?style=flat-square&labelColor=0F1822&logo=adonisjs&logoColor=white"></a>
+  <a href=".nvmrc"><img alt="Node.js 22" src="https://img.shields.io/badge/Node.js-22-5FA04E?style=flat-square&labelColor=0F1822&logo=nodedotjs&logoColor=white"></a>
+  <a href="tsconfig.json"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&labelColor=0F1822&logo=typescript&logoColor=white"></a>
+  <a href="docker-compose.yml"><img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&labelColor=0F1822&logo=postgresql&logoColor=white"></a>
+  <a href="docker-compose.yml"><img alt="Redis" src="https://img.shields.io/badge/Redis-cache-FF4438?style=flat-square&labelColor=0F1822&logo=redis&logoColor=white"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-8FA6BD?style=flat-square&labelColor=0F1822"></a>
 </p>
 
-<br>
+<p><b>English</b> · <a href="README-pt.md">Português (Brasil)</a></p>
 
-<p align="center">
-    <a href="README.md">English</a>
-    ·
-    <a href="README-pt.md">Portuguese</a>
-</p>
+> A starting point for APIs that need users, roles and permissions: JWT sign-in, five roles with inheritance,
+> permissions checked per route and every decision written to an audit log.
 
-<p align="center">
-  <a href="#bookmark-about">About</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="#computer-technologies">Technologies</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="#wrench-tools">Tools</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="#package-installation">Installation</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="#memo-license">License</a>
-</p>
+<img src=".github/assets/images/demo.svg" width="88%" alt="Terminal: bob signs in with the user role, lists users with 200, is refused a delete with 403, and both decisions are in audit_logs.">
 
-<br>
+</div>
 
-## :bookmark: About
+> [!NOTE]
+> **This is a base to clone, not a library to install.** Copy the repository, keep the modules you need and add your own
+> resources to the permission catalogue.
 
-**Base ACL** is a modular access control list API built with AdonisJS v6 that provides a robust foundation for
-authentication and role-based access control. The API follows clean architecture principles with clear separation of
-concerns and is designed to serve as a base for multiple projects.
+## Contents
 
-### 🏗️ Architecture Overview
+- [Overview](#overview)
+- [Quick start](#quick-start)
+- [How a request is authorized](#how-a-request-is-authorized)
+- [Roles and permissions](#roles-and-permissions)
+- [Endpoints](#endpoints)
+- [Configuration](#configuration)
+- [Docker](#docker)
+- [Development](#development)
+- [License](#license)
 
-```mermaid
-graph TB
-    subgraph "Client Layer"
-        WEB[Web Apps]
-        MOB[Mobile Apps]
-        API[External APIs]
-    end
+## Overview
 
-    subgraph "API Gateway - v1"
-        ROUTES["/api/v1/*"]
-        MW[Middleware Stack]
-    end
+<table>
+<tr>
+<td width="33%" valign="top">
 
-    subgraph "Modules"
-        AUTH[Auth Module<br/>JWT, Sessions]
-        USER[User Module<br/>CRUD, Profile]
-        ROLE[Role Module<br/>RBAC, Hierarchy]
-        PERM[Permission Module<br/>Context-aware, Inheritance]
-        FILE[File Module<br/>Upload, Storage]
-        AUDIT[Audit Module<br/>Logging, Analytics]
-        HEALTH[Health Module<br/>Status, Monitoring]
-    end
+### 🔐 JWT sign-in
 
-    subgraph "Core Services"
-        JWT[JWT Service]
-        HASH[Hash Service]
-        VALIDATOR[Validator Service]
-        STORAGE[Storage Service]
-    end
+Sign-up and sign-in by email or username, passwords hashed with Argon2id, a 15-minute access token and a 3-day refresh
+token.
 
-    subgraph "Data Layer"
-        TS[(PostgreSQL<br/>Main Database)]
-        REDIS[(Redis<br/>Cache & Sessions)]
-        PGREST[PostgREST<br/>Auto-generated REST API]
-    end
+</td>
+<td width="33%" valign="top">
 
-    WEB --> ROUTES
-    MOB --> ROUTES
-    API --> ROUTES
+### 👥 Roles that inherit
 
-    ROUTES --> MW
-    MW --> AUTH
-    MW --> USER
-    MW --> ROLE
-    MW --> PERM
-    MW --> FILE
-    MW --> AUDIT
-    MW --> HEALTH
+`root`, `admin`, `editor`, `user` and `guest`. A role receives the permissions of the roles below it, and a user can
+also hold direct permissions with an expiry date.
 
-    AUTH --> JWT
-    AUTH --> HASH
-    USER --> VALIDATOR
-    FILE --> STORAGE
-    PERM --> REDIS
-    AUDIT --> TS
+</td>
+<td width="33%" valign="top">
 
-    USER --> TS
-    ROLE --> TS
-    PERM --> TS
-    AUTH --> TS
-    AUTH --> REDIS
-    AUDIT --> TS
+### 🎯 Permissions per route
 
-    TS --> PGREST
+`resource.action`, with an optional context such as `own`. Declared in the route, checked by a middleware before the
+controller runs.
 
-    style ROUTES fill:#4A90E2
-    style TS fill:#336791
-    style REDIS fill:#DC382D
-    style PGREST fill:#008080
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📋 Audit log
+
+Each permission check is stored in `audit_logs` with user, resource, action, result, reason, IP and user agent.
+
+</td>
+<td valign="top">
+
+### 🚦 Rate limits
+
+Separate limits for sign-in, API, admin and uploads, backed by Redis, PostgreSQL or memory.
+
+</td>
+<td valign="top">
+
+### 📤 Uploads and i18n
+
+Files up to 5 MB on local disk, S3, R2, Spaces or Google Cloud Storage. Messages in English, Portuguese and Spanish.
+
+</td>
+</tr>
+</table>
+
+## Quick start
+
+You need **Node.js 22**, **pnpm** and **Docker**. Node 24 and newer do not run the test suite yet.
+
+```bash
+git clone https://github.com/gabrielmaialva33/base-acl-api.git
+cd base-acl-api
+pnpm install
+
+cp .env.example .env
+node ace generate:key                                             # fills APP_KEY, which also signs the tokens
+
+docker compose -f docker-compose.dev.yml up -d postgres redis
+docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
 ```
 
-### 🔐 Authentication Flow
+Sign-up sends a verification email and fails without an SMTP server. To use the Mailpit container above, set these in
+`.env`:
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant API as API Gateway
-    participant AUTH as Auth Module
-    participant JWT as JWT Service
-    participant DB as PostgreSQL
-    participant REDIS as Redis Cache
-
-    C->>API: POST /api/v1/sessions/sign-in
-    API->>AUTH: Validate credentials
-    AUTH->>DB: Find user by email
-    DB-->>AUTH: User data
-    AUTH->>AUTH: Verify password hash
-    AUTH->>JWT: Generate tokens
-    JWT-->>AUTH: Access & Refresh tokens
-    AUTH->>REDIS: Store session
-    AUTH-->>C: Return tokens + user data
-
-    Note over C,API: Subsequent requests
-
-    C->>API: GET /api/v1/users (Bearer token)
-    API->>AUTH: Validate JWT
-    AUTH->>REDIS: Check session
-    REDIS-->>AUTH: Session valid
-    AUTH-->>API: User authenticated
-    API-->>C: Return protected resource
+```ini
+SMTP_HOST=127.0.0.1
+SMTP_PORT=1025
 ```
 
-### 📁 Module Structure
+Then create the tables and start the API:
 
-```mermaid
-graph TD
-    subgraph "Application Structure"
-        APP[app/]
-        MODULES[modules/]
-
-        subgraph "User Module"
-            USER_M[user/]
-        end
-        subgraph "Role Module"
-            ROLE_M[role/]
-        end
-        subgraph "Permission Module"
-            PERM_M[permission/]
-        end
-        subgraph "File Module"
-            FILE_M[file/]
-        end
-        subgraph "Audit Module"
-            AUDIT_M[audit/]
-        end
-        subgraph "Health Module"
-            HEALTH_M[health/]
-        end
-        subgraph "Ownership Module"
-            OWNER_M[ownership/]
-        end
-    end
-
-    APP --> MODULES
-    MODULES --> USER_M
-    MODULES --> ROLE_M
-    MODULES --> PERM_M
-    MODULES --> FILE_M
-    MODULES --> AUDIT_M
-    MODULES --> HEALTH_M
-    MODULES --> OWNER_M
+```bash
+node ace migration:run      # also creates the default roles and permissions
+pnpm dev                    # http://localhost:3333
+curl http://localhost:3333/api/v1/health
 ```
 
-## 🌟 Key Features
+Emails arrive at <http://localhost:8025>. `node ace db:seed` adds 20 sample users with the password `123456`.
 
-### Core Features
+### Create the first administrator
 
-- **🔐 JWT Authentication**: Secure token-based authentication with refresh tokens
-- **👥 Role-Based Access Control**: Fine-grained permissions with ROOT, ADMIN, USER, EDITOR, and GUEST roles
-- **📁 Modular Architecture**: Clean separation of concerns with feature modules
-- **🗄️ PostgreSQL**: Robust and reliable database
-- **🚀 RESTful API**: Well-structured endpoints following REST principles
-- **📤 File Uploads**: Secure file handling with multiple storage drivers
-- **🏥 Health Monitoring**: Built-in health check endpoints
-- **🔒 Security First**: Password hashing, CORS, rate limiting ready
-- **📝 Request Validation**: DTOs with runtime validation
-- **🌐 i18n Ready**: Internationalization support built-in
-- **🔗 PostgREST Integration**: Auto-generated REST API for direct database access
+Every sign-up gets the `user` role. Promote the first account in the database:
 
-### Advanced ACL Features
+```sql
+insert into user_roles (user_id, role_id)
+select u.id, r.id from users u, roles r
+where u.email = 'you@example.com' and r.slug = 'root';
+```
 
-- **🎯 Context-Aware Permissions**: Support for `own`, `any`, `team`, and `department` contexts
-- **🔄 Permission Inheritance**: Automatic permission inheritance through role hierarchy
-- **📋 Comprehensive Audit Trail**: Track all permission checks and access attempts
-- **⚡ Redis-Cached Permissions**: High-performance permission checking with intelligent caching
-- **🏢 Resource Ownership**: Built-in ownership system supporting team and department contexts
-- **🔍 Granular Permission Control**: Resource + Action + Context based permission system
+After that, use `PUT /api/v1/admin/roles/attach` for everyone else.
 
-### Database Schema
+## How a request is authorized
+
+```mermaid
+flowchart LR
+  client([Client]) -->|Bearer token| auth["auth<br/>validates the JWT"]
+  auth --> limit["throttle<br/>limit per user"]
+  limit --> perm["permission<br/>resource.action"]
+  perm -->|granted| ctrl["controller<br/>and service"]
+  perm -->|denied| no["403"]
+  perm <-->|1 h cache| redis[("Redis")]
+  perm --> audit[("audit_logs")]
+  ctrl --> pg[("PostgreSQL")]
+
+  classDef step fill:#38587A,stroke:#0F1822,color:#fff
+  classDef data fill:#3FC4A5,stroke:#0F1822,color:#0F1822
+  classDef deny fill:#EA5167,stroke:#0F1822,color:#fff
+  class auth,limit,perm,ctrl step
+  class redis,audit,pg data
+  class no deny
+```
+
+- If the cached list does not contain the permission, the check goes back to the database, so a new grant works at once.
+- Tokens are stateless: there is no session to revoke and no refresh endpoint yet.
+- The role routes (`/api/v1/admin/roles`) check the role itself through the `acl` middleware and are not audited.
+
+## Roles and permissions
+
+Effective permissions after inheritance, as created by the migrations:
+
+| Resource      | `root` | `admin`    | `editor`           | `user`             | `guest`    |
+| :------------ | :----- | :--------- | :----------------- | :----------------- | :--------- |
+| `users`       | all    | all        | read, update       | read, update, list | read, list |
+| `roles`       | all    | all        | –                  | read, list         | read, list |
+| `permissions` | all    | read, list | –                  | –                  | –          |
+| `files`       | all    | all        | create, read, list | create, read, list | read, list |
+| `settings`    | all    | all        | –                  | read               | read       |
+| `reports`     | all    | all        | –                  | read               | read       |
+| `audit`       | all    | all        | –                  | –                  | –          |
+
+The defaults live in
+[`assign_default_permissions_service.ts`](app/modules/permission/services/assign-permissions/assign_default_permissions_service.ts)
+and the hierarchy in [`role_interface.ts`](app/modules/role/interfaces/role_interface.ts). After editing them, run
+`node ace permission:sync`.
+
+> [!IMPORTANT]
+> Default permissions have the context `any`: they apply to **every** record of the resource. For example, `users.update`
+> lets its holder update any user. Restrict the route with a context before going to production.
+
+### Protect a route
+
+```ts
+router
+  .put('/:id', [UsersController, 'update'])
+  .use(
+    middleware.permission({ permissions: 'users.update', context: 'own', resourceIdParam: 'id' })
+  )
+```
+
+| Context              | What is enforced today                                                                                                                                                                                                                                       |
+| :------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `any`                | The permission is enough                                                                                                                                                                                                                                     |
+| `own`                | The record must belong to the user, **administrators included**. Implemented for `users`; other resources are refused until you add a rule in [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
+| `team`, `department` | Reserved names. **Not enforced**: there are no team or department tables, and the check passes                                                                                                                                                               |
+
+## Endpoints
+
+Everything is under `/api/v1`, except `GET /`, which returns the package information.
+
+| Method   | Path                                      | Requires       |
+| :------- | :---------------------------------------- | :------------- |
+| `GET`    | `/health`                                 | –              |
+| `POST`   | `/sessions/sign-up` · `/sessions/sign-in` | –              |
+| `GET`    | `/verify-email?token=`                    | –              |
+| `POST`   | `/resend-verification-email`              | Token          |
+| `GET`    | `/me` · `/me/permissions` · `/me/roles`   | Token          |
+| `GET`    | `/users`                                  | `users.list`   |
+| `GET`    | `/users/:id`                              | `users.read`   |
+| `POST`   | `/users`                                  | `users.create` |
+| `PUT`    | `/users/:id`                              | `users.update` |
+| `DELETE` | `/users/:id`                              | `users.delete` |
+| `POST`   | `/files/upload`                           | `files.create` |
+
+<details>
+<summary><b>Administration</b></summary>
+
+| Method | Path                                                  | Requires               |
+| :----- | :---------------------------------------------------- | :--------------------- |
+| `GET`  | `/admin/roles`                                        | Role `root` or `admin` |
+| `PUT`  | `/admin/roles/attach`                                 | Role `root` or `admin` |
+| `GET`  | `/admin/permissions`                                  | `permissions.list`     |
+| `POST` | `/admin/permissions`                                  | `permissions.create`   |
+| `PUT`  | `/admin/roles/permissions/sync` · `attach` · `detach` | `permissions.update`   |
+| `PUT`  | `/admin/users/permissions/sync`                       | `permissions.update`   |
+| `GET`  | `/admin/users/:id/permissions`                        | `permissions.list`     |
+| `POST` | `/admin/users/:id/permissions/check`                  | `permissions.list`     |
+
+</details>
+
+<details>
+<summary><b>Rate limits</b></summary>
+
+| Routes                                                           | Limit                                                  |
+| :--------------------------------------------------------------- | :----------------------------------------------------- |
+| Sign-in and sign-up                                              | 5 per 15 min per IP and login, then blocked for 30 min |
+| `/users`                                                         | 100 per min per user                                   |
+| `/admin/permissions`, `/admin/users`, `/admin/roles/permissions` | 200 per min per user                                   |
+| `/files/upload`                                                  | 10 per hour per user, then blocked for 1 h             |
+| `GET /`                                                          | 60 per min per user, 20 per min per anonymous IP       |
+
+Defined in [`start/limiter.ts`](start/limiter.ts); `LIMITER_STORE` picks `redis`, `database` or `memory`.
+
+</details>
+
+Request and response formats are in [`docs/openapi.yaml`](docs/openapi.yaml), with ready-made requests in
+[`docs/api.http`](docs/api.http). To browse the reference, run `pnpm dlx serve docs` and open `/redoc.html`.
+
+## Configuration
+
+[`.env.example`](.env.example) lists every variable and [`start/env.ts`](start/env.ts) validates them at boot. The ones
+that matter first:
+
+| Variable           | What it does                                                      |
+| :----------------- | :---------------------------------------------------------------- |
+| `APP_KEY`          | Encryption key and JWT secret. Changing it invalidates all tokens |
+| `APP_URL`          | Base of the link in the verification email                        |
+| `DB_*` · `REDIS_*` | PostgreSQL and Redis connections                                  |
+| `SMTP_*`           | Server and sender of the emails                                   |
+| `DRIVE_DISK`       | `fs`, `s3`, `r2`, `spaces` or `gcs`                               |
+
+<details>
+<summary><b>Configured but not wired to a route yet</b></summary>
+
+- **Social sign-in:** credentials for Discord, Facebook, GitHub, Google, LinkedIn, Spotify and Twitter are read by
+  [`config/ally.ts`](config/ally.ts), with no callback route.
+- **Queues:** `@rlanz/bull-queue` is registered, with no job. Emails are sent during the request.
+- **PostgREST:** starts with the compose files, but the `web_anon` role it uses must be created in the database first.
+
+</details>
+
+## Docker
+
+The compose file runs the API, PostgreSQL, Redis and PostgREST. In `.env`, set `HOST=0.0.0.0` so the API is reachable
+from outside the container, and an `SMTP_HOST` the container can reach.
+
+```bash
+docker compose up -d --build
+docker compose exec app node ace migration:run --force
+curl http://localhost:3334/api/v1/health
+```
+
+## Development
+
+```bash
+pnpm test            # unit tests
+pnpm test:e2e        # unit and functional tests
+pnpm lint
+pnpm typecheck
+pnpm format
+pnpm build           # production build in ./build
+```
+
+The tests need PostgreSQL with a `db_testing` database, created by the compose files, and Redis. Connection settings come
+from [`.env.test`](.env.test). **The run truncates the tables and rolls back the migrations**, so never point it at data
+you want to keep.
+
+<details>
+<summary><b>Repository layout</b></summary>
+
+| Path                   | What it is                                                                                  |
+| :--------------------- | :------------------------------------------------------------------------------------------ |
+| `app/modules/`         | One folder per domain: `user`, `role`, `permission`, `ownership`, `file`, `audit`, `health` |
+| `app/auth/guards/jwt/` | The JWT guard                                                                               |
+| `app/middleware/`      | `auth`, `permission`, `acl`, `ownership` and locale detection                               |
+| `app/shared/`          | Base Lucid repository and JWT service                                                       |
+| `config/` · `start/`   | Configuration, environment validation, routes, middleware and rate limits                   |
+| `database/`            | Migrations, factories and seeders                                                           |
+| `resources/`           | Translations and email templates                                                            |
+| `tests/`               | `unit` and `functional` suites (Japa)                                                       |
+| `docs/`                | OpenAPI, Redoc and HTTP requests                                                            |
+
+</details>
+
+<details>
+<summary><b>Data model</b></summary>
 
 ```mermaid
 erDiagram
-    USERS ||--o{ USER_ROLES : has
-    ROLES ||--o{ USER_ROLES : has
-    USERS ||--o{ USER_PERMISSIONS : has
-    USERS ||--o{ FILES : uploads
-    ROLES ||--o{ ROLE_PERMISSIONS : has
-    PERMISSIONS ||--o{ ROLE_PERMISSIONS : has
-    PERMISSIONS ||--o{ USER_PERMISSIONS : has
-    USERS ||--o{ AUDIT_LOGS : generates
+  users ||--o{ user_roles : has
+  roles ||--o{ user_roles : "assigned in"
+  roles ||--o{ role_permissions : has
+  permissions ||--o{ role_permissions : "granted in"
+  users ||--o{ user_permissions : has
+  permissions ||--o{ user_permissions : "granted in"
+  users ||--o{ files : uploads
+  users ||--o{ audit_logs : generates
 
-    USERS {
-        bigint id PK
-        string first_name
-        string last_name
-        string email UK
-        string username UK
-        string password
-        string avatar_url
-        boolean is_online
-        timestamp deleted_at
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    ROLES {
-        bigint id PK
-        string name
-        string slug UK
-        string description
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    PERMISSIONS {
-        bigint id PK
-        string name UK
-        string resource
-        string action
-        string context
-        string description
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    USER_ROLES {
-        bigint id PK
-        bigint user_id FK
-        bigint role_id FK
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    ROLE_PERMISSIONS {
-        bigint id PK
-        bigint role_id FK
-        bigint permission_id FK
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    USER_PERMISSIONS {
-        bigint id PK
-        bigint user_id FK
-        bigint permission_id FK
-        boolean granted
-        timestamp expires_at
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    AUDIT_LOGS {
-        bigint id PK
-        bigint user_id FK
-        string resource
-        string action
-        string context
-        bigint resource_id
-        string result
-        string reason
-        string ip_address
-        string user_agent
-        json metadata
-        timestamp created_at
-    }
-
-    FILES {
-        bigint id PK
-        bigint owner_id FK
-        string client_name
-        string file_name
-        bigint file_size
-        string file_type
-        string file_category
-        string url
-        timestamp created_at
-        timestamp updated_at
-    }
+  users {
+    int id PK
+    string full_name
+    string email UK
+    string username UK
+    string password
+    boolean is_deleted
+    jsonb metadata
+  }
+  roles {
+    int id PK
+    string name
+    string slug UK
+  }
+  permissions {
+    int id PK
+    string name UK
+    string resource
+    string action
+    string context
+  }
+  user_roles {
+    int user_id FK
+    int role_id FK
+  }
+  role_permissions {
+    int role_id FK
+    int permission_id FK
+  }
+  user_permissions {
+    int user_id FK
+    int permission_id FK
+    boolean granted
+    timestamp expires_at
+  }
+  files {
+    int id PK
+    int owner_id FK
+    string file_name
+    string file_category
+    string url
+  }
+  audit_logs {
+    int id PK
+    int user_id FK
+    string resource
+    string action
+    string result
+    string reason
+  }
 ```
 
-<br>
+</details>
 
-## :computer: Technologies
+## License
 
-- **[Typescript](https://www.typescriptlang.org/)**
-- **[Node.js](https://nodejs.org/)**
-- **[AdonisJS](https://adonisjs.com/)**
-- **[PostgreSQL](https://www.postgresql.org/)**
-- **[Redis](https://redis.io/)** - In-memory data store
-- **[PostgREST](https://postgrest.org/)** - Auto-generated REST API
-- **[Docker](https://www.docker.com/)**
+[MIT](LICENSE) © [Gabriel Maia](https://github.com/gabrielmaialva33)
 
-<br>
-
-## :wrench: Tools
-
-- **[WebStorm](https://www.jetbrains.com/webstorm/)**
-- **[Insomnia](https://insomnia.rest/)**
-- **[DataGrip](https://www.jetbrains.com/datagrip/)**
-
-<br>
-
-## :package: Installation
-
-### :heavy_check_mark: **Prerequisites**
-
-The following software must be installed:
-
-- **[Node.js](https://nodejs.org/en/)**
-- **[Git](https://git-scm.com/)**
-- **[NPM](https://www.npmjs.com/)** or **[Yarn](https://yarnpkg.com/)**
-- **[PostgreSQL](https://www.postgresql.org/download/)** or **[Docker](https://www.docker.com/get-started/)**
-
-<br>
-
-### :arrow_down: **Cloning the repository**
-
-```sh
-  $ git clone https://github.com/gabrielmaialva33/base-acl-api.git
-```
-
-<br>
-
-### :arrow_forward: **Running the application**
-
-- :package: API
-
-```sh
-  $ cd base-acl-api
-  # Dependencies install.
-  $ yarn # or npm install
-  # Config environment system
-  $ cp .env.example .env
-  # Data base creation.
-  $ node ace migration:run # or docker-compose up --build
-  # API start
-  $ node ace serve --hmr # or pnpm dev
-```
-
-<br>
-
-## :twisted_rightwards_arrows: API Routes
-
-The API is versioned and all endpoints are prefixed with `/api/v1/`. Below is the complete route structure:
-
-### 🛣️ Route Organization
-
-```mermaid
-graph LR
-    subgraph "Public Routes"
-        HOME[GET /]
-        HEALTH[GET /api/v1/health]
-        SIGNIN[POST /api/v1/sessions/sign-in]
-        SIGNUP[POST /api/v1/sessions/sign-up]
-    end
-
-    subgraph "Protected Routes"
-        subgraph "User Routes"
-            USER_LIST[GET /api/v1/users]
-            USER_GET[GET /api/v1/users/:id]
-            USER_CREATE[POST /api/v1/users]
-            USER_UPDATE[PUT /api/v1/users/:id]
-            USER_DELETE[DELETE /api/v1/users/:id]
-        end
-
-        subgraph "Admin Routes"
-            ROLE_LIST[GET /api/v1/admin/roles]
-            ROLE_ATTACH[PUT /api/v1/admin/roles/attach]
-        end
-
-        subgraph "File Routes"
-            FILE_UPLOAD[POST /api/v1/files/upload]
-        end
-    end
-
-    style HOME fill:#90EE90
-    style HEALTH fill:#90EE90
-    style SIGNIN fill:#90EE90
-    style SIGNUP fill:#90EE90
-    style ROLE_LIST fill:#FFB6C1
-    style ROLE_ATTACH fill:#FFB6C1
-```
-
-### 📋 Route Details
-
-| Method     | Endpoint                                    | Description                   | Auth Required | Permission/Role    |
-| ---------- | ------------------------------------------- | ----------------------------- | ------------- | ------------------ |
-| **GET**    | `/`                                         | API information               | ❌            | -                  |
-| **GET**    | `/api/v1/health`                            | Health check                  | ❌            | -                  |
-| **POST**   | `/api/v1/sessions/sign-in`                  | User login                    | ❌            | -                  |
-| **POST**   | `/api/v1/sessions/sign-up`                  | User registration             | ❌            | -                  |
-| **GET**    | `/api/v1/verify-email`                      | Verify user email             | ❌            | -                  |
-| **POST**   | `/api/v1/resend-verification-email`         | Resend verification email     | ✅            | -                  |
-| **GET**    | `/api/v1/me`                                | Get current user profile      | ✅            | -                  |
-| **GET**    | `/api/v1/me/permissions`                    | Get current user permissions  | ✅            | -                  |
-| **GET**    | `/api/v1/me/roles`                          | Get current user roles        | ✅            | -                  |
-| **GET**    | `/api/v1/users`                             | List users (paginated)        | ✅            | users.list         |
-| **GET**    | `/api/v1/users/:id`                         | Get user by ID                | ✅            | users.read         |
-| **POST**   | `/api/v1/users`                             | Create user                   | ✅            | users.create       |
-| **PUT**    | `/api/v1/users/:id`                         | Update user                   | ✅            | users.update       |
-| **DELETE** | `/api/v1/users/:id`                         | Delete user                   | ✅            | users.delete       |
-| **GET**    | `/api/v1/admin/roles`                       | List roles                    | ✅            | ROOT, ADMIN        |
-| **PUT**    | `/api/v1/admin/roles/attach`                | Attach role to user           | ✅            | ROOT, ADMIN        |
-| **GET**    | `/api/v1/admin/permissions`                 | List permissions              | ✅            | permissions.list   |
-| **POST**   | `/api/v1/admin/permissions`                 | Create permission             | ✅            | permissions.create |
-| **PUT**    | `/api/v1/admin/roles/permissions/sync`      | Sync role permissions         | ✅            | permissions.update |
-| **PUT**    | `/api/v1/admin/roles/permissions/attach`    | Attach permissions to role    | ✅            | permissions.update |
-| **PUT**    | `/api/v1/admin/roles/permissions/detach`    | Detach permissions from role  | ✅            | permissions.update |
-| **PUT**    | `/api/v1/admin/users/permissions/sync`      | Sync user permissions         | ✅            | permissions.update |
-| **GET**    | `/api/v1/admin/users/:id/permissions`       | Get user's direct permissions | ✅            | permissions.list   |
-| **POST**   | `/api/v1/admin/users/:id/permissions/check` | Check user permissions        | ✅            | permissions.list   |
-| **POST**   | `/api/v1/files/upload`                      | Upload file                   | ✅            | files.create       |
-
-### 🔄 Request/Response Flow
-
-```mermaid
-sequenceDiagram
-    participant Client
-    participant Router
-    participant Middleware
-    participant Controller
-    participant Service
-    participant Repository
-    participant Database
-
-    Client->>Router: HTTP Request
-    Router->>Middleware: Route Match
-
-    alt Protected Route
-        Middleware->>Middleware: Auth Check
-        Middleware->>Middleware: ACL Check
-    end
-
-    Middleware->>Controller: Request Validated
-    Controller->>Service: Business Logic
-    Service->>Repository: Data Access
-    Repository->>Database: Query
-    Database-->>Repository: Result
-    Repository-->>Service: Entity/DTO
-    Service-->>Controller: Response Data
-    Controller-->>Client: HTTP Response
-```
-
-### 🔐 Permission System
-
-The advanced permission system supports context-aware access control:
-
-```mermaid
-graph TD
-    subgraph "Permission Structure"
-        P[Permission]
-        P --> R[Resource]
-        P --> A[Action]
-        P --> C[Context]
-
-        R --> |examples| R1[users]
-        R --> |examples| R2[files]
-        R --> |examples| R3[permissions]
-
-        A --> |examples| A1[create]
-        A --> |examples| A2[read]
-        A --> |examples| A3[update]
-        A --> |examples| A4[delete]
-        A --> |examples| A5[list]
-
-        C --> |examples| C1[own - Own resources only]
-        C --> |examples| C2[any - Any resource]
-        C --> |examples| C3[team - Team resources]
-        C --> |examples| C4[department - Department resources]
-    end
-```
-
-#### Role Hierarchy & Inheritance
-
-```
-ROOT
-├── ADMIN (inherits all ROOT permissions)
-│   ├── USER (inherits basic ADMIN permissions)
-│   │   └── GUEST (inherits limited USER permissions)
-│   └── EDITOR (inherits content ADMIN permissions)
-       └── USER (inherits from EDITOR)
-```
-
-#### Context Examples
-
-- `users.update.own` - Can only update own profile
-- `users.update.any` - Can update any user
-- `files.delete.team` - Can delete files from team members
-- `reports.read.department` - Can read reports from own department
-
-### 📥 Insomnia Collection
-
-Get the complete API collection for
-Insomnia: [Download](https://raw.githubusercontent.com/gabrielmaialva33/base-acl-api/master/.github/assets/insomnia/Insomnia.json.zip)
-
-## :memo: License
-
-This project is under the **MIT** license. [MIT](./LICENSE) ❤️
-
-Liked? Leave a little star to help the project ⭐
-
-<br>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/gabrielmaialva33/gabrielmaialva33/master/assets/gray0_ctp_on_line.svg?sanitize=true" />
-</p>
-
-<p align="center">
-  &copy; 2017-present <a href="https://github.com/gabrielmaialva33/" target="_blank">Maia</a>
-</p>
+<div align="center">
+<img src=".github/assets/images/footer.svg" width="100%" alt="">
+</div>
