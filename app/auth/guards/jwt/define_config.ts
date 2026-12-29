@@ -1,6 +1,7 @@
 import { type GuardConfigProvider } from '@adonisjs/auth/types'
 import type { HttpContext } from '@adonisjs/core/http'
-import { type Secret } from '@adonisjs/core/helpers'
+
+import env from '#start/env'
 
 import { type JwtGuardUser, type JwtUserProviderContract } from '#auth/guards/jwt/types'
 import { JwtGuard } from '#auth/guards/jwt/jwt'
@@ -12,10 +13,9 @@ export function jwtGuard<UserProvider extends JwtUserProviderContract<unknown>>(
   content: <T>(user: JwtGuardUser<T>) => Record<string | number, any>
 }): GuardConfigProvider<(ctx: HttpContext) => JwtGuard<UserProvider>> {
   return {
-    async resolver(_, app) {
-      const appKey = (app.config.get('app.appKey') as Secret<string>).release()
+    async resolver() {
       const options = {
-        secret: appKey,
+        secret: env.get('APP_KEY'),
         expiresIn: config.tokenExpiresIn,
         useCookies: config.useCookies,
         content: config.content,
