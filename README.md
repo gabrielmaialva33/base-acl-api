@@ -182,8 +182,8 @@ and the hierarchy in [`role_interface.ts`](app/modules/role/interfaces/role_inte
 `node ace permission:sync`.
 
 > [!IMPORTANT]
-> Default permissions have the context `any`: they apply to **every** record of the resource. For example, `users.update`
-> lets its holder update any user. Restrict the route with a context before going to production.
+> Default permissions have the context `any`: they apply to **every** record of the resource. For example, `users.read`
+> lets its holder read any user. To limit a route to the user's own records, give it a context, as `PUT /users/:id` does.
 
 ### Protect a route
 
@@ -195,29 +195,29 @@ router
   )
 ```
 
-| Context              | What is enforced today                                                                                                                                                                                                                                       |
-| :------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `any`                | The permission is enough                                                                                                                                                                                                                                     |
-| `own`                | The record must belong to the user, **administrators included**. Implemented for `users`; other resources are refused until you add a rule in [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
-| `team`, `department` | Reserved names. **Not enforced**: there are no team or department tables, and the check passes                                                                                                                                                               |
+| Context              | What is enforced today                                                                                                                                                                                                                                                                               |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `any`                | The permission is enough                                                                                                                                                                                                                                                                             |
+| `own`                | The record must belong to the user, or the user must be `root` or `admin`. Ownership is implemented for `users`; for other resources only administrators pass until you add a rule in [`optimized_permission_service.ts`](app/modules/permission/services/optimized/optimized_permission_service.ts) |
+| `team`, `department` | Reserved names. **Not enforced**: there are no team or department tables, and the check passes                                                                                                                                                                                                       |
 
 ## Endpoints
 
 Everything is under `/api/v1`, except `GET /`, which returns the package information.
 
-| Method   | Path                                      | Requires       |
-| :------- | :---------------------------------------- | :------------- |
-| `GET`    | `/health`                                 | –              |
-| `POST`   | `/sessions/sign-up` · `/sessions/sign-in` | –              |
-| `GET`    | `/verify-email?token=`                    | –              |
-| `POST`   | `/resend-verification-email`              | Token          |
-| `GET`    | `/me` · `/me/permissions` · `/me/roles`   | Token          |
-| `GET`    | `/users`                                  | `users.list`   |
-| `GET`    | `/users/:id`                              | `users.read`   |
-| `POST`   | `/users`                                  | `users.create` |
-| `PUT`    | `/users/:id`                              | `users.update` |
-| `DELETE` | `/users/:id`                              | `users.delete` |
-| `POST`   | `/files/upload`                           | `files.create` |
+| Method   | Path                                      | Requires                                                     |
+| :------- | :---------------------------------------- | :----------------------------------------------------------- |
+| `GET`    | `/health`                                 | –                                                            |
+| `POST`   | `/sessions/sign-up` · `/sessions/sign-in` | –                                                            |
+| `GET`    | `/verify-email?token=`                    | –                                                            |
+| `POST`   | `/resend-verification-email`              | Token                                                        |
+| `GET`    | `/me` · `/me/permissions` · `/me/roles`   | Token                                                        |
+| `GET`    | `/users`                                  | `users.list`                                                 |
+| `GET`    | `/users/:id`                              | `users.read`                                                 |
+| `POST`   | `/users`                                  | `users.create`                                               |
+| `PUT`    | `/users/:id`                              | `users.update`, on your own account unless `root` or `admin` |
+| `DELETE` | `/users/:id`                              | `users.delete`                                               |
+| `POST`   | `/files/upload`                           | `files.create`                                               |
 
 <details>
 <summary><b>Administration</b></summary>

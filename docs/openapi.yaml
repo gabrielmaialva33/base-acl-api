@@ -717,7 +717,7 @@ paths:
     put:
       operationId: updateUser
       summary: Update user
-      description: Update user details (email and username cannot be changed)
+      description: Update your own account, or any account with the ROOT or ADMIN role (email and username cannot be changed)
       tags:
         - Users
       parameters:
@@ -748,6 +748,8 @@ paths:
                 $ref: '#/components/schemas/User'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
         '404':
           $ref: '#/components/responses/NotFoundError'
         '422':
