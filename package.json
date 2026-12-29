@@ -87,7 +87,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1196.0",
     "@google-cloud/storage": "^7.22.0",
     "@vinejs/vine": "^4.4.0",
-    "argon2": "^0.44.0",
+    "argon2": "^0.45.3",
     "bcrypt": "^6.0.0",
     "edge.js": "^6.5.3",
     "jsonwebtoken": "^9.0.3",
