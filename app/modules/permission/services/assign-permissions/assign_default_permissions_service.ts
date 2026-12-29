@@ -31,7 +31,7 @@ export default class AssignDefaultPermissionsService {
     // USER - Basic permissions
     await this.assignUserPermissions()
 
-    // GUEST - Read only
+    // GUEST - Read only, without the list of users
     await this.assignGuestPermissions()
   }
 
@@ -96,6 +96,11 @@ export default class AssignDefaultPermissionsService {
       const guestPermissions = await Permission.query()
         .whereIn('action', [IPermission.Actions.READ, IPermission.Actions.LIST])
         .whereNotIn('resource', [IPermission.Resources.PERMISSIONS, IPermission.Resources.AUDIT])
+        .whereNot((query) => {
+          query
+            .where('resource', IPermission.Resources.USERS)
+            .where('action', IPermission.Actions.LIST)
+        })
 
       await this.syncRolePermissionsService.syncWithoutCache(
         guestRole.id,
