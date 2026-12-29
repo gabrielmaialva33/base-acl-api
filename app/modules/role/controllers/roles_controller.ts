@@ -1,5 +1,6 @@
 import { inject } from '@adonisjs/core'
 import { HttpContext } from '@adonisjs/core/http'
+import { errors } from '@vinejs/vine'
 import app from '@adonisjs/core/services/app'
 import db from '@adonisjs/lucid/services/db'
 
@@ -54,7 +55,7 @@ export default class RolesController {
         message: 'Role attached successfully',
       })
     } catch (error) {
-      if (error.messages) {
+      if (error instanceof errors.E_VALIDATION_ERROR) {
         return response.unprocessableEntity({ errors: error.messages })
       }
       throw error

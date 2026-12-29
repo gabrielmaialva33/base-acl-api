@@ -19,7 +19,7 @@ export default class SessionsController {
       return response.badRequest({
         errors: [
           {
-            message: error.message,
+            message: error instanceof Error ? error.message : String(error),
           },
         ],
       })

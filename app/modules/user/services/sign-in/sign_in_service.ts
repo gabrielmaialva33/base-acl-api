@@ -44,8 +44,10 @@ export default class SignInService {
 
       return { ...userJson, auth } as SignInResponse
     } catch (error) {
+      const message = error instanceof Error ? error.message : ''
+
       // Emit login failed event
-      AuthEventService.emitLoginFailed(uid, error.message || 'Invalid credentials', ctx)
+      AuthEventService.emitLoginFailed(uid, message || 'Invalid credentials', ctx)
       throw error
     }
   }

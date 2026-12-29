@@ -48,9 +48,11 @@ export default class AdminSignInService {
 
       return { ...userJson, auth }
     } catch (error) {
+      const message = error instanceof Error ? error.message : ''
+
       // Emit login failed event if not already emitted
-      if (error.message !== i18n.t('errors.permission_denied')) {
-        AuthEventService.emitLoginFailed(uid, error.message || 'Invalid credentials', ctx)
+      if (message !== i18n.t('errors.permission_denied')) {
+        AuthEventService.emitLoginFailed(uid, message || 'Invalid credentials', ctx)
       }
       throw error
     }
