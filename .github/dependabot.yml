@@ -6,3 +6,34 @@ updates:
       interval: weekly
       day: wednesday
     open-pull-requests-limit: 10
+    groups:
+      # These packages depend on each other and only work when updated together
+      adonisjs:
+        patterns:
+          - '@adonisjs/*'
+          - '@japa/*'
+          - '@poppinss/*'
+          - '@vinejs/*'
+          - 'edge.js'
+          - 'hot-hook'
+          - 'youch'
+      aws-sdk:
+        patterns:
+          - '@aws-sdk/*'
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # @adonisjs/cache and bentocache do not accept ioredis 6 yet
+      - dependency-name: '@adonisjs/redis'
+        versions: ['>=11']
+      # @adonisjs/drive accepts only version 7
+      - dependency-name: '@google-cloud/storage'
+        versions: ['>=8']
+      # @adonisjs/assembler accepts up to version 6
+      - dependency-name: 'typescript'
+        versions: ['>=7']
+      # Follows the Node.js version in .nvmrc
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
