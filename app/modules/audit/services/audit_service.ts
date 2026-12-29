@@ -40,8 +40,9 @@ export default class AuditService {
       auditData.url = ctx.request.url()
       auditData.response_code = ctx.response.getStatus()
 
-      // Capture relevant request data (excluding sensitive info)
-      auditData.request_data = this.sanitizeRequestData(ctx.request.all())
+      // Capture relevant request data (excluding uploaded files and sensitive info)
+      const fileFields = Object.keys(ctx.request.allFiles())
+      auditData.request_data = this.sanitizeRequestData(ctx.request.except(fileFields))
     }
 
     return await AuditLog.create(auditData)

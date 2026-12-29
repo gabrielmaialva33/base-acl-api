@@ -10,6 +10,7 @@ import User from '#modules/user/models/user'
 import Role from '#modules/role/models/role'
 import Permission from '#modules/permission/models/permission'
 import File from '#modules/file/models/file'
+import AuditLog from '#modules/audit/models/audit_log'
 import IRole from '#modules/role/interfaces/role_interface'
 import IPermission from '#modules/permission/interfaces/permission_interface'
 
@@ -69,6 +70,7 @@ test.group('Files upload', (group) => {
     const response = await client
       .post('/api/v1/files/upload')
       .file('file', testFilePath)
+      .field('note', 'quarterly report')
       .loginAs(user)
 
     response.assertStatus(201)
@@ -81,6 +83,10 @@ test.group('Files upload', (group) => {
     assert.isNotNull(uploadedFile)
     assert.equal(uploadedFile!.owner_id, user.id)
     assert.equal(uploadedFile!.file_category, 'file')
+
+    // The audit log keeps the form fields and leaves the uploaded file out
+    const auditLog = await AuditLog.findByOrFail('user_id', user.id)
+    assert.deepEqual(auditLog.request_data, { note: 'quarterly report' })
 
     // Clean up test file
     await import('node:fs').then((fs) => fs.promises.unlink(testFilePath))
