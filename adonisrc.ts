@@ -1,4 +1,5 @@
 import { defineConfig } from '@adonisjs/core/app'
+import { indexEntities } from '@adonisjs/core/generators'
 
 export default defineConfig({
   /*
@@ -73,12 +74,12 @@ export default defineConfig({
   tests: {
     suites: [
       {
-        files: ['tests/unit/**/*.spec(.ts|.js)'],
+        files: ['tests/unit/**/*.spec.{ts,js}'],
         name: 'unit',
         timeout: 2000,
       },
       {
-        files: ['tests/functional/**/*.spec(.ts|.js)'],
+        files: ['tests/functional/**/*.spec.{ts,js}'],
         name: 'functional',
         timeout: 30000,
       },
@@ -100,4 +101,27 @@ export default defineConfig({
       reloadServer: false,
     },
   ],
+
+  /*
+  |--------------------------------------------------------------------------
+  | Hooks
+  |--------------------------------------------------------------------------
+  |
+  | Assembler hooks executed by the dev server, the tests runner and the
+  | build process. They generate the files inside the ".adonisjs" directory.
+  |
+  */
+  hooks: {
+    init: [
+      indexEntities({
+        controllers: {
+          source: 'app/modules',
+          importAlias: '#modules',
+          glob: ['**/controllers/*.ts'],
+        },
+        events: { enabled: false },
+        listeners: { enabled: false },
+      }),
+    ],
+  },
 })

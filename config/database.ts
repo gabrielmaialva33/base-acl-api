@@ -17,6 +17,13 @@ const dbConfig = defineConfig({
         naturalSort: true,
         paths: ['database/migrations'],
       },
+      /**
+       * The models declare their own columns, so the schema classes
+       * generated from the database are not used.
+       */
+      schemaGeneration: {
+        enabled: false,
+      },
     },
   },
 })
