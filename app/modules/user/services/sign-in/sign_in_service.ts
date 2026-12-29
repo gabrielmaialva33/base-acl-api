@@ -33,7 +33,7 @@ export default class SignInService {
       const user = await this.usersRepository.verifyCredentials(uid, password)
       await user.load('roles')
 
-      const auth = await this.jwtAuthTokensService.run({ userId: user.id })
+      const auth = await this.jwtAuthTokensService.run(user)
       const userJson = user.toJSON()
 
       // Check if the user is admin

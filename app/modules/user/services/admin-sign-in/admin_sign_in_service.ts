@@ -40,7 +40,7 @@ export default class AdminSignInService {
         throw new NotFoundException(i18n.t('errors.permission_denied'))
       }
 
-      const auth = await this.jwtAuthTokensService.run({ userId: user.id })
+      const auth = await this.jwtAuthTokensService.run(user)
       const userJson = user.toJSON()
 
       // Emit login succeeded event
