@@ -2,11 +2,11 @@ FROM library/postgres
 COPY ./init.sql /docker-entrypoint-initdb.d/
 
 # Build AdonisJS
-FROM node:lts-alpine AS builder
+FROM node:22-alpine AS builder
 # Set directory for all files
 WORKDIR /home/node
 # Copy over package.json files
-COPY package*.json pnpm-lock.yaml ./
+COPY package*.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Install pnpm globally
 RUN npm install -g pnpm
 # Absence of Python library.
@@ -20,7 +20,7 @@ RUN pnpm build
 
 
 # Build final runtime container
-FROM node:lts-alpine
+FROM node:22-alpine
 # Set environment variables
 ENV NODE_ENV=development
 # Disable .env file loading
